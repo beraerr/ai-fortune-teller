@@ -219,3 +219,72 @@ label {
 @media (prefers-reduced-motion: reduce) {
   .tarot-flip-inner, .slot-pop, .result-row { transition: none; animation: none; }
 }
+
+/* ───────── Tarot game: shuffle, deck, flight ───────── */
+.pile-idle { animation: pile-breathe 3.2s ease-in-out infinite; }
+@keyframes pile-breathe {
+  0%, 100% { filter: drop-shadow(0 0 0 rgb(252 211 77 / 0)); transform: translateY(0); }
+  50%      { filter: drop-shadow(0 0 18px rgb(252 211 77 / 0.55)); transform: translateY(-4px); }
+}
+.pile-shuffling { filter: drop-shadow(0 0 22px rgb(167 139 250 / 0.6)); }
+.pile-shuffling .pile-card { animation: riffle 0.78s cubic-bezier(0.45, 0.05, 0.3, 1) 3 both; }
+@keyframes riffle {
+  0%   { transform: translate(0, calc(var(--i) * -1.2px)) rotate(0deg); }
+  30%  { transform: translate(calc(var(--dir) * 85%), calc(var(--i) * -2px)) rotate(calc(var(--dir) * 12deg)); }
+  55%  { transform: translate(calc(var(--dir) * 40%), -18px) rotate(calc(var(--dir) * -4deg)); }
+  100% { transform: translate(0, calc(var(--i) * -1.2px)) rotate(0deg); }
+}
+
+.deck-scroller {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+.deck-scroller::-webkit-scrollbar { display: none; }
+.deck-card {
+  filter: drop-shadow(-3px 0 4px rgb(15 23 42 / 0.35));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s;
+  animation: deal-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.deck-card:not(:disabled):hover,
+.deck-card:not(:disabled):focus-visible {
+  transform: translateY(-18px);
+  filter: drop-shadow(0 0 10px rgb(252 211 77 / 0.75));
+  z-index: 10;
+}
+@keyframes deal-in {
+  from { opacity: 0; transform: translate(-60px, -30px) rotate(-12deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+.flight-glow {
+  background: radial-gradient(closest-side, rgb(252 211 77 / 0.55), rgb(167 139 250 / 0.25) 60%, transparent);
+  animation: glow-pulse 0.75s ease-in-out infinite alternate;
+}
+@keyframes glow-pulse { from { opacity: 0.55; transform: scale(0.95); } to { opacity: 1; transform: scale(1.12); } }
+.sparkle {
+  position: absolute;
+  color: #fcd34d;
+  font-size: 12px;
+  text-shadow: 0 0 6px #fde68a;
+  animation: twinkle 0.9s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50%      { opacity: 1; transform: scale(1.2) rotate(45deg); }
+}
+
+.slot-arrive { animation: slot-arrive 1.1s ease-out both; }
+@keyframes slot-arrive {
+  0%   { box-shadow: 0 0 0 0 rgb(252 211 77 / 0.9), 0 0 30px 8px rgb(252 211 77 / 0.6); }
+  100% { box-shadow: 0 0 0 14px rgb(252 211 77 / 0), 0 0 0 0 rgb(252 211 77 / 0); }
+}
+.slot-next { animation: slot-next 1.8s ease-in-out infinite; }
+@keyframes slot-next {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(148 163 184 / 0); }
+  50%      { box-shadow: 0 0 14px 2px rgb(167 139 250 / 0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pile-idle, .pile-shuffling .pile-card, .deck-card, .flight-glow, .sparkle, .slot-arrive, .slot-next { animation: none; }
+}

@@ -20,6 +20,8 @@ export interface Spread {
   /** Package type used by checkout (see api/create-checkout). */
   packageType: string;
   pricePLN: number;
+  /** Shown before shuffling: what to focus on. */
+  shufflePrompt: string;
   cols: number;
   rows: number;
   positions: SpreadPosition[];
@@ -31,6 +33,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
     name: 'Rozkład 3 kart',
     packageType: '3-cards',
     pricePLN: 50,
+    shufflePrompt: 'Skup się na swoim pytaniu i potasuj karty',
     cols: 3,
     rows: 1,
     positions: [
@@ -44,6 +47,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
     name: 'Rozkład 5 kart (krzyż)',
     packageType: '5-cards',
     pricePLN: 80,
+    shufflePrompt: 'Pomyśl o sytuacji, która nie daje Ci spokoju, i potasuj karty',
     cols: 3,
     rows: 3,
     positions: [
@@ -59,6 +63,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
     name: 'Tarot miłosny',
     packageType: 'love-tarot',
     pricePLN: 90,
+    shufflePrompt: 'Pomyśl o osobie, którą kochasz — albo o miłości, na którą czekasz — i potasuj karty',
     cols: 3,
     rows: 3,
     positions: [
@@ -74,6 +79,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
     name: 'Krzyż celtycki',
     packageType: 'celtic-cross',
     pricePLN: 200,
+    shufflePrompt: 'Przywołaj w myślach sprawę, która jest dla Ciebie najważniejsza, i potasuj karty',
     cols: 5,
     rows: 4,
     positions: [
@@ -94,6 +100,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
     name: 'Tarot roczny',
     packageType: 'yearly',
     pricePLN: 240,
+    shufflePrompt: 'Pomyśl o nadchodzącym roku i o tym, czego pragniesz, i potasuj karty',
     cols: 4,
     rows: 3,
     positions: Array.from({ length: 12 }, (_, i) => ({

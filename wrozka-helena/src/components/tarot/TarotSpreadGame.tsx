@@ -1,63 +1,168 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronLeft, ChevronRight, RotateCcw, Sparkles } from 'lucide-react';
 import { cardImageSrc, shuffleDeck, type DrawnCard } from '@/lib/tarotDeck';
 import { SPREADS, type SpreadId } from '@/lib/spreads';
-import { handlePayment } from '@/lib/stripe';
 import TarotCardView, { CardBack, CARD_SIZES } from './TarotCardView';
+import SpreadResult from './SpreadResult';
 
-type Phase = 'pick' | 'revealing' | 'revealed';
+type Phase = 'intro' | 'shuffling' | 'pick' | 'revealing' | 'revealed';
 
-const REVEAL_STAGGER_MS = 350;
-const IS_DEV = process.env.NODE_ENV !== 'production';
+const SHUFFLE_MS = 2400;
+const FLIGHT_MS = 1500;
+const REVEAL_STAGGER_MS = 380;
+const PILE_SIZE = 9;
+
+interface Flight {
+  slot: number;
+  from: DOMRect;
+  to: { cx: number; cy: number; w: number; h: number; rotate: boolean };
+}
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** A card back that glides, glowing, from the deck to its place in the spread. */
+function FlyingCard({ flight, onArrive }: { flight: Flight; onArrive: (slot: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const { from, to } = flight;
+    const dx = to.cx - (from.left + from.width / 2);
+    const dy = to.cy - (from.top + from.height / 2);
+    const sx = to.w / from.width;
+    const sy = to.h / from.height;
+    const rot = to.rotate ? 90 : 0;
+
+    const anim = el.animate(
+      [
+        { transform: 'translate(0,0) scale(1) rotate(0deg)', offset: 0 },
+        { transform: `translate(${dx * 0.15}px, ${dy * 0.15 - 70}px) scale(1.45) rotate(-8deg)`, offset: 0.35 },
+        { transform: `translate(${dx * 0.7}px, ${dy * 0.7 - 30}px) scale(${(1.3 + sx) / 2}) rotate(${rot / 2 + 4}deg)`, offset: 0.75 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(${rot}deg)`, offset: 1 },
+      ],
+      { duration: prefersReducedMotion() ? 1 : FLIGHT_MS, easing: 'cubic-bezier(0.45, 0.05, 0.25, 1)', fill: 'forwards' }
+    );
+    anim.onfinish = () => onArrive(flight.slot);
+    return () => anim.cancel();
+  }, [flight, onArrive]);
+
+  return createPortal(
+    <div
+      ref={ref}
+      className="fixed z-[60] pointer-events-none"
+      style={{ left: flight.from.left, top: flight.from.top, width: flight.from.width, height: flight.from.height }}
+    >
+      <div className="absolute -inset-3 rounded-2xl flight-glow" />
+      <CardBack />
+      {Array.from({ length: 8 }, (_, i) => (
+        <span
+          key={i}
+          className="sparkle"
+          style={{
+            left: `${[-20, 110, 50, -10, 100, 30, 80, 10][i]}%`,
+            top: `${[10, 20, -12, 70, 85, 105, 45, 40][i]}%`,
+            animationDelay: `${i * 140}ms`,
+          }}
+        >
+          ✦
+        </span>
+      ))}
+    </div>,
+    document.body
+  );
+}
 
 export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
   const spread = SPREADS[spreadId];
   const required = spread.positions.length;
+  const isCeltic = spreadId === 'celtic-cross';
+  const slotSize = CARD_SIZES[isCeltic ? 'sm' : 'md'];
 
-  // Shuffle on the client only, so server and client HTML match.
+  const [phase, setPhase] = useState<Phase>('intro');
   const [deck, setDeck] = useState<DrawnCard[]>([]);
   const [picks, setPicks] = useState<number[]>([]);
-  const [phase, setPhase] = useState<Phase>('pick');
+  const [arrived, setArrived] = useState<Set<number>>(new Set());
+  const [flights, setFlights] = useState<Flight[]>([]);
   const [revealedCount, setRevealedCount] = useState(0);
 
-  const [form, setForm] = useState({ name: '', email: '', birthDate: '', question: '' });
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState('');
-  const [devReading, setDevReading] = useState('');
-
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
+  const drag = useRef({ active: false, moved: false, x: 0, left: 0 });
 
-  const reset = useCallback(() => {
+  const clearTimers = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    setDeck(shuffleDeck());
+  };
+  useEffect(() => clearTimers, []);
+
+  const reset = () => {
+    clearTimers();
+    setPhase('intro');
+    setDeck([]);
     setPicks([]);
-    setPhase('pick');
+    setArrived(new Set());
+    setFlights([]);
     setRevealedCount(0);
-    setDevReading('');
-    setFormError('');
-    scrollRef.current?.scrollTo({ left: 0 });
-  }, []);
+  };
 
-  useEffect(() => {
-    reset();
-    return () => timers.current.forEach(clearTimeout);
-  }, [reset]);
-
-  const togglePick = (slot: number) => {
-    if (phase !== 'pick') return;
-    if (deck[slot]) new Image().src = cardImageSrc(deck[slot].card);
-    setPicks((prev) =>
-      prev.includes(slot) ? prev.filter((s) => s !== slot) : prev.length < required ? [...prev, slot] : prev
+  const shuffle = () => {
+    setPhase('shuffling');
+    timers.current.push(
+      window.setTimeout(
+        () => {
+          setDeck(shuffleDeck());
+          setPhase('pick');
+        },
+        prefersReducedMotion() ? 0 : SHUFFLE_MS
+      )
     );
   };
 
+  const pick = (slot: number, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (phase !== 'pick' || drag.current.moved) return;
+    if (picks.includes(slot) || picks.length >= required) return;
+
+    const index = picks.length;
+    const target = slotRefs.current[index];
+    if (!target) return;
+    const t = target.getBoundingClientRect();
+    // Read the rect now: React clears currentTarget before the state updater runs.
+    const from = e.currentTarget.getBoundingClientRect();
+    new Image().src = cardImageSrc(deck[slot].card);
+
+    setPicks((p) => [...p, slot]);
+    setFlights((f) => [
+      ...f,
+      {
+        slot,
+        from,
+        to: {
+          cx: t.left + t.width / 2,
+          cy: t.top + t.height / 2,
+          w: target.offsetWidth,
+          h: target.offsetHeight,
+          rotate: Boolean(spread.positions[index].rotate),
+        },
+      },
+    ]);
+  };
+
+  const onArrive = useCallback((slot: number) => {
+    setArrived((a) => new Set(a).add(slot));
+    setFlights((f) => f.filter((fl) => fl.slot !== slot));
+  }, []);
+
+  const allArrived = picks.length === required && picks.every((s) => arrived.has(s));
+
   const reveal = () => {
-    if (picks.length !== required) return;
+    if (!allArrived) return;
     setPhase('revealing');
     for (let i = 1; i <= required; i++) {
       timers.current.push(window.setTimeout(() => setRevealedCount(i), i * REVEAL_STAGGER_MS));
@@ -66,84 +171,56 @@ export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
       window.setTimeout(() => {
         setPhase('revealed');
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, required * REVEAL_STAGGER_MS + 700)
+      }, required * REVEAL_STAGGER_MS + 800)
     );
   };
 
-  const scrollDeck = (dir: 1 | -1) => scrollRef.current?.scrollBy({ left: dir * 320, behavior: 'smooth' });
+  // Mouse drag-to-scroll for the deck (touch devices scroll natively).
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !scrollRef.current) return;
+    drag.current = { active: true, moved: false, x: e.clientX, left: scrollRef.current.scrollLeft };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d.active || !scrollRef.current) return;
+    const delta = e.clientX - d.x;
+    if (Math.abs(delta) > 5) d.moved = true;
+    scrollRef.current.scrollLeft = d.left - delta;
+  };
+  const endDrag = () => {
+    drag.current.active = false;
+    // Let the click that ends a drag see `moved`, then clear it.
+    window.setTimeout(() => (drag.current.moved = false), 0);
+  };
+
+  const scrollDeck = (dir: 1 | -1) => scrollRef.current?.scrollBy({ left: dir * 260, behavior: 'smooth' });
 
   const drawn = picks.map((slot) => deck[slot]);
 
-  const validate = () => {
-    if (!form.name.trim()) return 'Podaj swoje imię.';
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return 'Podaj poprawny adres e-mail — wyślemy na niego wróżbę.';
-    if (!form.question.trim()) return 'Wpisz pytanie, na które chcesz poznać odpowiedź.';
-    return '';
-  };
-
-  const readingRequest = () => ({
-    spreadId,
-    name: form.name.trim(),
-    email: form.email.trim(),
-    birthDate: form.birthDate || undefined,
-    question: form.question.trim(),
-    cards: drawn.map((d) => ({ id: d.card.id, reversed: d.reversed })),
-  });
-
-  const pay = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const err = validate();
-    setFormError(err);
-    if (err) return;
-    setSubmitting(true);
-    await handlePayment(spread.packageType, readingRequest());
-    setSubmitting(false);
-  };
-
-  /** Local testing only: generate the reading without paying. */
-  const devGenerate = async () => {
-    const err = validate();
-    setFormError(err);
-    if (err) return;
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/ai-reading', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(readingRequest()),
-      });
-      const data = await res.json();
-      setDevReading(data.answer ?? data.error ?? 'Brak odpowiedzi.');
-    } catch {
-      setDevReading('Błąd połączenia z /api/ai-reading.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const isCeltic = spreadId === 'celtic-cross';
-
   return (
     <div data-no-reveal>
-      {/* ───── Spread board ───── */}
-      <div className="rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100 border border-slate-200 px-4 py-10 sm:px-8">
-        <p className="text-center font-playfair italic text-xl sm:text-2xl text-slate-800 mb-2">
-          Weź głęboki oddech i skup się na swoim pytaniu
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100 border border-slate-200 px-3 py-10 sm:px-8">
+        <p className="text-center font-playfair italic text-xl sm:text-2xl text-slate-800 mb-2 max-w-2xl mx-auto px-2">
+          {phase === 'intro' || phase === 'shuffling' ? spread.shufflePrompt : 'Weź głęboki oddech i wybierz karty, które Cię przyciągają'}
         </p>
         <p className="text-center text-xs tracking-[0.25em] text-slate-500 mb-8">
-          {phase === 'pick' ? `WYBIERZ ${required} ${required === 3 ? 'KARTY' : 'KART'}` : 'TWÓJ ROZKŁAD'}
+          {phase === 'pick'
+            ? `WYBIERZ ${required} ${required < 5 ? 'KARTY' : 'KART'}`
+            : phase === 'intro' || phase === 'shuffling'
+              ? 'TASOWANIE'
+              : 'TWÓJ ROZKŁAD'}
         </p>
 
+        {/* ───── Spread board ───── */}
         <div
           className="mx-auto grid gap-3 sm:gap-5 justify-center"
-          style={{
-            gridTemplateColumns: `repeat(${spread.cols}, auto)`,
-            gridTemplateRows: `repeat(${spread.rows}, auto)`,
-          }}
+          style={{ gridTemplateColumns: `repeat(${spread.cols}, auto)`, gridTemplateRows: `repeat(${spread.rows}, auto)` }}
         >
           {spread.positions.map((pos, i) => {
-            const d = drawn[i];
-            const isRevealed = i < revealedCount;
+            const slot = picks[i];
+            const d = slot !== undefined ? deck[slot] : undefined;
+            const landed = slot !== undefined && arrived.has(slot);
+            const incoming = slot !== undefined && !landed;
             return (
               <div
                 key={pos.label}
@@ -151,19 +228,22 @@ export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
                 style={{ gridColumn: pos.col, gridRow: pos.row }}
               >
                 <div className={pos.rotate ? 'rotate-90 -translate-y-4 sm:-translate-y-5' : ''}>
-                  {d ? (
-                    <button
-                      type="button"
-                      onClick={() => togglePick(picks[i])}
-                      disabled={phase !== 'pick'}
-                      aria-label={phase === 'pick' ? `Odłóż kartę: ${pos.label}` : pos.label}
-                      className="block slot-pop"
-                    >
-                      <TarotCardView drawn={d} revealed={isRevealed} size={isCeltic ? 'sm' : 'md'} />
-                    </button>
+                  {landed && d ? (
+                    <div className="slot-arrive rounded-lg">
+                      <TarotCardView drawn={d} revealed={i < revealedCount} size={isCeltic ? 'sm' : 'md'} />
+                    </div>
                   ) : (
                     <div
-                      className={`${CARD_SIZES[isCeltic ? 'sm' : 'md']} rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 text-sm`}
+                      ref={(el) => {
+                        slotRefs.current[i] = el;
+                      }}
+                      className={`${slotSize} rounded-lg border-2 border-dashed flex items-center justify-center text-sm transition-colors duration-500 ${
+                        incoming
+                          ? 'border-amber-300 bg-amber-100/40 text-amber-500'
+                          : i === picks.length && phase === 'pick'
+                            ? 'border-slate-400 text-slate-500 slot-next'
+                            : 'border-slate-300 text-slate-400'
+                      }`}
                     >
                       {i + 1}
                     </div>
@@ -179,49 +259,71 @@ export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
           })}
         </div>
 
-        {/* Progress */}
-        <div className="max-w-xs mx-auto mt-8">
-          <div className="flex justify-between text-sm text-slate-600 mb-2">
-            <span>Wybrano kart</span>
-            <span className="font-medium text-slate-900">
-              {picks.length} / {required}
-            </span>
+        {/* ───── Shuffle pile ───── */}
+        {(phase === 'intro' || phase === 'shuffling') && (
+          <div className="mt-10 flex flex-col items-center">
+            <div className={`relative ${CARD_SIZES.md} ${phase === 'shuffling' ? 'pile-shuffling' : 'pile-idle'}`}>
+              {Array.from({ length: PILE_SIZE }, (_, i) => (
+                <div
+                  key={i}
+                  className="pile-card absolute inset-0"
+                  style={
+                    {
+                      '--i': i,
+                      '--dir': i % 2 ? 1 : -1,
+                      transform: `translate(${(i - PILE_SIZE / 2) * 0.6}px, ${-i * 1.2}px) rotate(${(i % 3) - 1}deg)`,
+                      animationDelay: `${i * 45}ms`,
+                    } as React.CSSProperties
+                  }
+                >
+                  <CardBack />
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={shuffle}
+              disabled={phase === 'shuffling'}
+              className="mt-10 inline-flex items-center gap-2 px-8 py-3 rounded-full bg-slate-900 text-amber-100 font-medium shadow-lg shadow-indigo-900/20 hover:bg-slate-800 transition-colors disabled:opacity-70"
+            >
+              <Sparkles className={`w-4 h-4 ${phase === 'shuffling' ? 'animate-spin' : ''}`} />
+              {phase === 'shuffling' ? 'Tasuję karty…' : 'Potasuj karty'}
+            </button>
           </div>
-          <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-            <div
-              className="h-full bg-slate-800 transition-all duration-500"
-              style={{ width: `${(picks.length / required) * 100}%` }}
-            />
-          </div>
-        </div>
+        )}
 
-        {/* Deck fan */}
+        {/* ───── Deck ───── */}
         {phase === 'pick' && (
-          <div className="relative mt-8">
+          <div className="relative mt-8 -mx-3 sm:mx-0">
             <button
               type="button"
               onClick={() => scrollDeck(-1)}
               aria-label="Przewiń w lewo"
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 hidden sm:flex w-9 h-9 rounded-full bg-white shadow items-center justify-center hover:bg-slate-50"
+              className="absolute left-1 top-1/2 -translate-y-1/2 z-20 hidden sm:flex w-8 h-8 rounded-full bg-white/90 shadow items-center justify-center hover:bg-white"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <div
               ref={scrollRef}
-              className="flex overflow-x-auto pb-4 pt-6 px-2 sm:px-12 scroll-smooth [scrollbar-width:thin]"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerLeave={endDrag}
+              className="deck-scroller flex overflow-x-auto pt-8 pb-5 px-10 select-none cursor-grab active:cursor-grabbing"
             >
               {deck.map((_, slot) => {
-                const picked = picks.includes(slot);
+                const taken = picks.includes(slot);
                 return (
                   <button
                     key={slot}
                     type="button"
-                    onClick={() => togglePick(slot)}
-                    disabled={picked || picks.length >= required}
+                    onClick={(e) => pick(slot, e)}
+                    disabled={taken || picks.length >= required}
                     aria-label={`Karta ${slot + 1}`}
-                    className={`deck-card relative shrink-0 ${CARD_SIZES.sm} -ml-6 first:ml-0 transition-all duration-300 ${
-                      picked ? 'opacity-0 -translate-y-6 pointer-events-none' : 'hover:-translate-y-4 disabled:hover:translate-y-0'
+                    className={`deck-card relative shrink-0 ${CARD_SIZES.sm} -ml-[2.45rem] sm:-ml-[2.95rem] first:ml-0 ${
+                      taken ? 'invisible' : ''
                     }`}
+                    style={{ animationDelay: `${slot * 9}ms` }}
                   >
                     <CardBack />
                   </button>
@@ -232,148 +334,52 @@ export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
               type="button"
               onClick={() => scrollDeck(1)}
               aria-label="Przewiń w prawo"
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 hidden sm:flex w-9 h-9 rounded-full bg-white shadow items-center justify-center hover:bg-slate-50"
+              className="absolute right-1 top-1/2 -translate-y-1/2 z-20 hidden sm:flex w-8 h-8 rounded-full bg-white/90 shadow items-center justify-center hover:bg-white"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         )}
 
-        <div className="text-center mt-6">
-          {phase === 'pick' ? (
-            <>
-              <button
-                type="button"
-                onClick={reveal}
-                disabled={picks.length !== required}
-                className="px-8 py-3 rounded bg-slate-900 text-white font-medium disabled:bg-slate-400 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
-              >
-                Odkryj karty
-              </button>
-              <p className="text-sm text-slate-500 mt-2">
-                {picks.length < required
-                  ? `Wybierz jeszcze ${required - picks.length}`
-                  : 'Gotowe — odkryj swoje karty'}
-              </p>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex items-center gap-2 text-sm text-slate-600 underline underline-offset-4 hover:text-slate-900"
-            >
-              <RotateCcw className="w-4 h-4" /> Przetasuj i wylosuj ponownie
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* ───── Card meanings + order form ───── */}
-      {phase === 'revealed' && (
-        <div ref={resultRef} className="mt-10 grid lg:grid-cols-5 gap-8 scroll-mt-28">
-          <div className="lg:col-span-3 space-y-3">
-            <h2 className="font-playfair text-2xl text-slate-900 mb-2">Twoje karty</h2>
-            {spread.positions.map((pos, i) => {
-              const d = drawn[i];
-              return (
-                <div
-                  key={pos.label}
-                  className="result-row flex gap-4 items-start rounded-xl bg-white border border-slate-200 p-4"
-                  style={{ animationDelay: `${i * 80}ms` }}
+        {/* ───── Actions ───── */}
+        {phase !== 'intro' && phase !== 'shuffling' && (
+          <div className="text-center mt-6">
+            {phase === 'pick' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={reveal}
+                  disabled={!allArrived}
+                  className="px-8 py-3 rounded bg-slate-900 text-white font-medium disabled:bg-slate-400 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
                 >
-                  <span className="shrink-0 w-7 h-7 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center">
-                    {i + 1}
-                  </span>
-                  <img
-                    src={cardImageSrc(d.card)}
-                    alt=""
-                    className={`shrink-0 w-12 h-20 rounded object-cover shadow ${d.reversed ? 'rotate-180' : ''}`}
-                  />
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-slate-500">
-                      {pos.label} · {pos.description}
-                    </p>
-                    <p className="font-playfair text-lg text-slate-900">
-                      {d.card.namePL}
-                      {d.reversed && <span className="ml-2 text-xs font-lato text-amber-700">(odwrócona)</span>}
-                    </p>
-                    <p className="text-sm text-slate-600">
-                      {d.reversed ? d.card.meaningReversed : d.card.meaningUpright}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <form
-            onSubmit={pay}
-            className="lg:col-span-2 rounded-2xl bg-slate-900 text-white p-6 h-fit lg:sticky lg:top-32 space-y-4"
-          >
-            <h2 className="font-playfair text-2xl">Pełna interpretacja</h2>
-            <p className="text-sm text-slate-300">
-              Same znaczenia kart to dopiero początek. Otrzymasz spójną interpretację całego rozkładu w odniesieniu do
-              Twojego pytania — na ekranie i na e-mail.
-            </p>
-            {(['name', 'email'] as const).map((field) => (
-              <input
-                key={field}
-                type={field === 'email' ? 'email' : 'text'}
-                placeholder={field === 'name' ? 'Imię' : 'Adres e-mail'}
-                value={form[field]}
-                onChange={(e) => setForm({ ...form, [field]: e.target.value })}
-                className="w-full rounded bg-white/10 border border-white/20 px-4 py-3 text-white placeholder:text-slate-400 focus:outline-none focus:border-white/60"
-              />
-            ))}
-            <label className="block text-xs text-slate-400 !mb-0">
-              Data urodzenia (opcjonalnie — dla kontekstu astrologicznego)
-            </label>
-            <input
-              type="date"
-              value={form.birthDate}
-              onChange={(e) => setForm({ ...form, birthDate: e.target.value })}
-              className="w-full rounded bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:border-white/60 [color-scheme:dark]"
-            />
-            <textarea
-              rows={3}
-              maxLength={400}
-              placeholder="Twoje pytanie"
-              value={form.question}
-              onChange={(e) => setForm({ ...form, question: e.target.value })}
-              className="w-full rounded bg-white/10 border border-white/20 px-4 py-3 text-white placeholder:text-slate-400 focus:outline-none focus:border-white/60 resize-none"
-            />
-            {formError && <p className="text-sm text-rose-300">{formError}</p>}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded bg-amber-300 text-slate-900 font-semibold py-3 hover:bg-amber-200 transition-colors disabled:opacity-60"
-            >
-              {submitting ? 'Przekierowuję…' : `Zamów interpretację — ${spread.pricePLN} zł`}
-            </button>
-            <p className="text-[11px] text-slate-400 leading-snug">
-              Interpretację przygotowuje sztuczna inteligencja na podstawie wylosowanych kart. Ma charakter
-              rozrywkowy i nie zastępuje porady specjalisty.
-            </p>
-            {IS_DEV && (
+                  Odkryj karty
+                </button>
+                <p className="text-sm text-slate-500 mt-2">
+                  {picks.length < required
+                    ? `Wybierz jeszcze ${required - picks.length} · ${picks.length} / ${required}`
+                    : allArrived
+                      ? 'Karty są na swoich miejscach'
+                      : 'Karty zajmują swoje miejsca…'}
+                </p>
+              </>
+            ) : (
               <button
                 type="button"
-                onClick={devGenerate}
-                disabled={submitting}
-                className="w-full rounded border border-dashed border-amber-300/60 text-amber-200 text-xs py-2 hover:bg-white/5"
+                onClick={reset}
+                className="inline-flex items-center gap-2 text-sm text-slate-600 underline underline-offset-4 hover:text-slate-900"
               >
-                [DEV] Wygeneruj bez płatności
+                <RotateCcw className="w-4 h-4" /> Przetasuj i wylosuj ponownie
               </button>
             )}
-          </form>
+          </div>
+        )}
+      </div>
 
-          {devReading && (
-            <div className="lg:col-span-5 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/50 p-6">
-              <p className="text-xs uppercase tracking-wider text-amber-700 mb-3">Podgląd testowy (tylko lokalnie)</p>
-              <div className="whitespace-pre-wrap leading-relaxed text-slate-800">{devReading}</div>
-            </div>
-          )}
-        </div>
-      )}
+      {flights.map((f) => (
+        <FlyingCard key={f.slot} flight={f} onArrive={onArrive} />
+      ))}
+
+      {phase === 'revealed' && <SpreadResult spreadId={spreadId} drawn={drawn} resultRef={resultRef} />}
     </div>
   );
 }
