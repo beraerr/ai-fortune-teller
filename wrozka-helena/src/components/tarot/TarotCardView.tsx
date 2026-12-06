@@ -15,21 +15,12 @@ export const CARD_SIZES = {
   md: 'w-[4.8rem] h-[8rem] sm:w-24 sm:h-40',
 };
 
-/** Card back – shared by the deck fan and unrevealed slots. */
+/** Card back – shared by the deck, the shuffle pile and unrevealed slots. */
 export function CardBack({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`absolute inset-0 rounded-lg border border-amber-200/40 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 shadow-md overflow-hidden ${className}`}
-    >
-      <div className="absolute inset-1 rounded-md border border-amber-200/25" />
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-1/2 aspect-square rounded-full border border-amber-200/40 flex items-center justify-center">
-          <span className="text-amber-200/80 text-lg leading-none">✦</span>
-        </div>
-      </div>
-      <span className="absolute top-1.5 left-2 text-[8px] text-amber-200/50">✧</span>
-      <span className="absolute bottom-1.5 right-2 text-[8px] text-amber-200/50">✧</span>
-    </div>
+      className={`absolute inset-0 rounded-lg bg-[#0b1026] bg-[url('/card-back.svg')] bg-cover bg-center shadow-md ring-1 ring-amber-200/30 ${className}`}
+    />
   );
 }
 
