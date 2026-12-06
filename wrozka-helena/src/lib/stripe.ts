@@ -4,6 +4,7 @@ export interface ReadingRequest {
   email?: string;
   birthDate?: string;
   question?: string;
+  questions?: string[];
   cards?: { id: number; reversed: boolean }[];
 }
 

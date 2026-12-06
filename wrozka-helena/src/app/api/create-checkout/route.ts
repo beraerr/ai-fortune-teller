@@ -1,17 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe-server';
+import { CHECKOUT_PACKAGES } from '@/lib/packages';
 
-// Pricing packages matching the website
-const PRICING_PACKAGES = {
-  '1-question': { price: 1400, name: '1 pytanie', description: 'Odpowiedź w 15 minut' }, // 14 PLN in grosz
-  '3-questions': { price: 2900, name: '3 pytania', description: 'Odpowiedź w 25 minut' }, // 29 PLN in grosz
-  '5-questions': { price: 3900, name: '5 pytań', description: 'Odpowiedź w 30 minut' }, // 39 PLN in grosz
-  '3-cards': { price: 5000, name: '3 Karty', description: 'Odpowiedź do 30m' },
-  '5-cards': { price: 8000, name: '5 Kart', description: 'Odpowiedź do 1h' },
-  'love-tarot': { price: 9000, name: 'Tarot Miłosny', description: 'Odpowiedź do 2h' },
-  'celtic-cross': { price: 20000, name: 'Krzyż Celtycki', description: 'Odpowiedź do 12h' },
-  'yearly': { price: 24000, name: 'Tarot Roczny', description: 'Odpowiedź do 24h' }
-};
 
 export async function POST(request: Request) {
   try {
@@ -22,7 +12,7 @@ export async function POST(request: Request) {
     const cards: { id: number; reversed: boolean }[] = Array.isArray(body.cards) ? body.cards : [];
 
     // Validate package type
-    if (!PRICING_PACKAGES[packageType as keyof typeof PRICING_PACKAGES]) {
+    if (!CHECKOUT_PACKAGES[packageType]) {
       return NextResponse.json(
         { error: 'Invalid package type' },
         { status: 400 }
@@ -39,7 +29,7 @@ export async function POST(request: Request) {
 
     const stripe = getStripe();
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const package_info = PRICING_PACKAGES[packageType as keyof typeof PRICING_PACKAGES];
+    const package_info = CHECKOUT_PACKAGES[packageType];
 
     // Create Stripe checkout session
     const session = await stripe.checkout.sessions.create({
@@ -50,10 +40,10 @@ export async function POST(request: Request) {
             currency: 'pln',
             product_data: {
               name: `Wróżka Helena - ${package_info.name}`,
-              description: package_info.description,
+              description: 'Interpretacja przygotowana przez AI — dostępna od razu po płatności',
               images: [`${appUrl}/images/icons/tarot_tarot.jpg`],
             },
-            unit_amount: package_info.price,
+            unit_amount: package_info.amount,
           },
           quantity: 1,
         },
@@ -69,6 +59,12 @@ export async function POST(request: Request) {
         customer_name: customerName,
         birth_date: String(body.birthDate ?? '').slice(0, 10),
         question: String(body.question ?? '').slice(0, 400),
+        // Question packages: one metadata field per question.
+        ...Object.fromEntries(
+          (Array.isArray(body.questions) ? body.questions : [])
+            .slice(0, 5)
+            .map((q: unknown, i: number) => [`question_${i + 1}`, String(q).slice(0, 400)])
+        ),
         cards: cards.map((c) => `${Number(c.id)}${c.reversed ? 'r' : ''}`).join(',').slice(0, 200),
       },
     });
