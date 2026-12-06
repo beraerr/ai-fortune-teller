@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import Stripe from 'stripe';
+import { getStripe } from '@/lib/stripe-server';
 
 // Pricing packages matching the website
 const PRICING_PACKAGES = {
@@ -15,7 +15,11 @@ const PRICING_PACKAGES = {
 
 export async function POST(request: Request) {
   try {
-    const { packageType, customerEmail, customerName } = await request.json();
+    const body = await request.json();
+    const packageType: string = body.packageType;
+    const customerEmail: string | undefined = body.email || body.customerEmail || undefined;
+    const customerName: string = (body.name || body.customerName || '').toString().slice(0, 60);
+    const cards: { id: number; reversed: boolean }[] = Array.isArray(body.cards) ? body.cards : [];
 
     // Validate package type
     if (!PRICING_PACKAGES[packageType as keyof typeof PRICING_PACKAGES]) {
@@ -33,7 +37,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = getStripe();
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const package_info = PRICING_PACKAGES[packageType as keyof typeof PRICING_PACKAGES];
 
     // Create Stripe checkout session
@@ -46,7 +51,7 @@ export async function POST(request: Request) {
             product_data: {
               name: `Wróżka Helena - ${package_info.name}`,
               description: package_info.description,
-              images: ['https://ext.same-assets.com/3736986635/277431083.jpeg'], // Tarot image
+              images: [`${appUrl}/images/icons/tarot_tarot.jpg`],
             },
             unit_amount: package_info.price,
           },
@@ -54,16 +59,17 @@ export async function POST(request: Request) {
         },
       ],
       mode: 'payment',
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/cennik`,
+      success_url: `${appUrl}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${appUrl}/cennik`,
       customer_email: customerEmail,
+      // Everything needed to generate the reading after payment (Stripe limit: 500 chars per value).
       metadata: {
         package_type: packageType,
+        spread_id: String(body.spreadId ?? '').slice(0, 40),
         customer_name: customerName,
-      },
-      billing_address_collection: 'required',
-      shipping_address_collection: {
-        allowed_countries: ['PL'], // Poland only for now
+        birth_date: String(body.birthDate ?? '').slice(0, 10),
+        question: String(body.question ?? '').slice(0, 400),
+        cards: cards.map((c) => `${Number(c.id)}${c.reversed ? 'r' : ''}`).join(',').slice(0, 200),
       },
     });
 

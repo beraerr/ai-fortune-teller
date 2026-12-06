@@ -148,3 +148,74 @@ label {
     @apply w-full;
   }
 }
+
+/* ───────── Scroll reveal (see components/ScrollReveal.tsx) ───────── */
+[data-reveal-ready] [data-rv] {
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+[data-reveal-ready] [data-rv="out"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+[data-reveal-ready] [data-rv="out"][data-reveal="left"]  { transform: translate3d(-40px, 0, 0); }
+[data-reveal-ready] [data-rv="out"][data-reveal="right"] { transform: translate3d(40px, 0, 0); }
+[data-reveal-ready] [data-rv="out"][data-reveal="zoom"]  { transform: scale(0.94); filter: blur(4px); }
+[data-reveal-ready] [data-rv="out"][data-reveal="fade"]  { transform: none; }
+[data-reveal-ready] [data-rv="in"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Hero entrance on first paint */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.hero-rise { animation: hero-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-rise-delay-1 { animation-delay: 0.12s; }
+.hero-rise-delay-2 { animation-delay: 0.24s; }
+.hero-rise-delay-3 { animation-delay: 0.36s; }
+
+/* Header gets a soft shadow once the page scrolls */
+[data-scrolled] header {
+  box-shadow: 0 6px 24px -12px rgb(15 23 42 / 0.25);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise { animation: none; }
+}
+
+/* ───────── Tarot game ───────── */
+.tarot-flip { position: relative; perspective: 900px; }
+.tarot-flip-inner {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tarot-flip[data-flipped] .tarot-flip-inner { transform: rotateY(180deg); }
+.tarot-flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tarot-flip-back { transform: rotateY(180deg); }
+
+@keyframes slot-pop {
+  from { opacity: 0; transform: translateY(-40px) scale(0.85) rotate(-6deg); }
+  to   { opacity: 1; transform: none; }
+}
+.slot-pop { animation: slot-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes result-row {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: none; }
+}
+.result-row { animation: result-row 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.deck-card { filter: drop-shadow(-2px 0 3px rgb(15 23 42 / 0.25)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-flip-inner, .slot-pop, .result-row { transition: none; animation: none; }
+}

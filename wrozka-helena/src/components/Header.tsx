@@ -13,7 +13,7 @@ const Header = () => {
   };
 
   return (
-    <header className="z-50 bg-white border-b border-gray-100">
+    <header className="sticky top-0 z-50 bg-white/95 border-b border-gray-100 transition-shadow duration-300">
       <div className="max-w-screen-2xl mx-auto px-12">
         <nav className="flex items-center justify-between h-24">
           {/* Logo - ALIGNED LEFT WITH PANEL BELOW */}

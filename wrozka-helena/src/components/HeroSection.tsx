@@ -21,13 +21,13 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="min-h-screen bg-white py-8">
+    <section className="min-h-screen bg-white py-8" data-no-reveal>
       <div className="max-w-screen-2xl mx-auto px-12">
         {/* Main Content Container */}
         <div className="flex flex-col lg:flex-row items-start gap-32">
           
           {/* Left Column - Main Content - MUCH WIDER */}
-          <div className="flex-1 max-w-3xl">
+          <div className="flex-1 max-w-3xl hero-rise">
             {/* Main Heading - SOFTER COLORS */}
             <h1 className="font-playfair text-4xl lg:text-5xl font-light text-gray-800 leading-relaxed mb-10">
               <em className="italic font-light text-gray-700">Wróżby online</em> — poznaj odpowiedzi na nurtujące Cię pytania
@@ -131,7 +131,7 @@ const HeroSection = () => {
           {/* Right Column - Image and Content - MORE SPACE */}
           <div className="flex-1 max-w-2xl">
             {/* Mystical Image - SOFTER STYLING */}
-            <div className="mb-10">
+            <div className="mb-10 hero-rise hero-rise-delay-1">
               <img
                 src="/images/backgrounds/register_page.png"
                 alt="Mystical tarot reading scene"
@@ -140,7 +140,7 @@ const HeroSection = () => {
             </div>
 
             {/* Content Text - SOFTER COLORS */}
-            <div className="space-y-5 text-base leading-relaxed">
+            <div className="space-y-5 text-base leading-relaxed hero-rise hero-rise-delay-2">
               <p className="text-gray-700">
                 Z tej strony <strong className="font-playfair italic text-gray-800">Wróżka Helena</strong>,
                 Twoja przewodniczka na ścieżce życia i miłości.
