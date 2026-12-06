@@ -8,9 +8,7 @@ const Footer = () => {
           {/* Logo and Description */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-black rounded-full flex items-center justify-center">
-                <span className="text-white text-sm font-bold">WH</span>
-              </div>
+              <img src="/images/icons/crystal-ball.png" alt="" className="w-9 h-9" />
               <span className="font-playfair text-xl font-bold text-gray-900">
                 Wróżka Helena
               </span>
