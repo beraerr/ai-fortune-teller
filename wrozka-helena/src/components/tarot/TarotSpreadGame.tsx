@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
-import { shuffleDeck, type DrawnCard } from '@/lib/tarotDeck';
+import { cardImageSrc, shuffleDeck, type DrawnCard } from '@/lib/tarotDeck';
 import { SPREADS, type SpreadId } from '@/lib/spreads';
 import { handlePayment } from '@/lib/stripe';
-import TarotCardView, { CardBack } from './TarotCardView';
+import TarotCardView, { CardBack, CARD_SIZES } from './TarotCardView';
 
 type Phase = 'pick' | 'revealing' | 'revealed';
 
@@ -50,6 +50,7 @@ export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
 
   const togglePick = (slot: number) => {
     if (phase !== 'pick') return;
+    if (deck[slot]) new Image().src = cardImageSrc(deck[slot].card);
     setPicks((prev) =>
       prev.includes(slot) ? prev.filter((s) => s !== slot) : prev.length < required ? [...prev, slot] : prev
     );
@@ -162,7 +163,7 @@ export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
                     </button>
                   ) : (
                     <div
-                      className={`${isCeltic ? 'w-14 h-[5.25rem] sm:w-16 sm:h-24' : 'w-20 h-[7.5rem] sm:w-24 sm:h-36'} rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 text-sm`}
+                      className={`${CARD_SIZES[isCeltic ? 'sm' : 'md']} rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 text-sm`}
                     >
                       {i + 1}
                     </div>
@@ -218,7 +219,7 @@ export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
                     onClick={() => togglePick(slot)}
                     disabled={picked || picks.length >= required}
                     aria-label={`Karta ${slot + 1}`}
-                    className={`deck-card relative shrink-0 w-14 h-[5.25rem] sm:w-16 sm:h-24 -ml-6 first:ml-0 transition-all duration-300 ${
+                    className={`deck-card relative shrink-0 ${CARD_SIZES.sm} -ml-6 first:ml-0 transition-all duration-300 ${
                       picked ? 'opacity-0 -translate-y-6 pointer-events-none' : 'hover:-translate-y-4 disabled:hover:translate-y-0'
                     }`}
                   >
@@ -283,6 +284,11 @@ export default function TarotSpreadGame({ spreadId }: { spreadId: SpreadId }) {
                   <span className="shrink-0 w-7 h-7 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center">
                     {i + 1}
                   </span>
+                  <img
+                    src={cardImageSrc(d.card)}
+                    alt=""
+                    className={`shrink-0 w-12 h-20 rounded object-cover shadow ${d.reversed ? 'rotate-180' : ''}`}
+                  />
                   <div>
                     <p className="text-xs uppercase tracking-wider text-slate-500">
                       {pos.label} · {pos.description}

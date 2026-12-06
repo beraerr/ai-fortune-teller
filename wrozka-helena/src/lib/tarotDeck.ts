@@ -182,20 +182,7 @@ export function shuffleDeck(reversedChance = 0.3): DrawnCard[] {
   return cards.map((card) => ({ card, reversed: randomInt(1000) < reversedChance * 1000 }));
 }
 
-const ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
-
-export const SUIT_SYMBOL: Record<Suit, string> = {
-  major: '✶',
-  wands: '♣',
-  cups: '♥',
-  swords: '♠',
-  pentacles: '♦',
-};
-
-/** Short label shown in the card's top corner. */
-export function cardIndexLabel(card: TarotCard): string {
-  if (card.suit === 'major') return ROMAN[card.number];
-  if (card.number === 1) return 'A';
-  if (card.number <= 10) return String(card.number);
-  return ['P', 'R', 'Q', 'K'][card.number - 11];
+/** Public path of the card scan (see public/cards/SOURCE.md). */
+export function cardImageSrc(card: TarotCard): string {
+  return `/cards/${String(card.id).padStart(2, '0')}.webp`;
 }
