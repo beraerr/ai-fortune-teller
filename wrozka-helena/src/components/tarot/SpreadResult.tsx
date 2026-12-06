@@ -121,7 +121,7 @@ export default function SpreadResult({ spreadId, drawn, resultRef }: Props) {
                 placeholder={field === 'name' ? 'Imię' : 'Adres e-mail'}
                 value={form[field]}
                 onChange={(e) => setForm({ ...form, [field]: e.target.value })}
-                className="w-full rounded bg-white/10 border border-white/20 px-4 py-3 text-white placeholder:text-slate-400 focus:outline-none focus:border-white/60"
+                className="dark-field w-full rounded border border-white/20 px-4 py-3 text-white placeholder:text-slate-400 focus:outline-none focus:border-white/60"
               />
             ))}
             <label className="block text-xs text-slate-400 !mb-0">
@@ -131,7 +131,7 @@ export default function SpreadResult({ spreadId, drawn, resultRef }: Props) {
               type="date"
               value={form.birthDate}
               onChange={(e) => setForm({ ...form, birthDate: e.target.value })}
-              className="w-full rounded bg-white/10 border border-white/20 px-4 py-3 text-white focus:outline-none focus:border-white/60 [color-scheme:dark]"
+              className="dark-field w-full rounded border border-white/20 px-4 py-3 text-white focus:outline-none focus:border-white/60 [color-scheme:dark]"
             />
             <textarea
               rows={3}
@@ -139,7 +139,7 @@ export default function SpreadResult({ spreadId, drawn, resultRef }: Props) {
               placeholder="Twoje pytanie"
               value={form.question}
               onChange={(e) => setForm({ ...form, question: e.target.value })}
-              className="w-full rounded bg-white/10 border border-white/20 px-4 py-3 text-white placeholder:text-slate-400 focus:outline-none focus:border-white/60 resize-none"
+              className="dark-field w-full rounded border border-white/20 px-4 py-3 text-white placeholder:text-slate-400 focus:outline-none focus:border-white/60 resize-none"
             />
             {formError && <p className="text-sm text-rose-300">{formError}</p>}
             <button
