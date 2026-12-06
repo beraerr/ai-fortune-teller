@@ -91,16 +91,16 @@ const ServicesSection = () => {
           {/* Health & Spiritual Development */}
           <div className="space-y-4">
             <h3 className="font-playfair text-lg font-semibold text-white">
-              Zdrowie i rozwój duchowy
+              Spokój i rozwój duchowy
             </h3>
             <p className="text-gray-300 leading-relaxed text-sm">
-              Zadbaj o swoje zdrowie i równowagę wewnętrzną. Odkryj nieograniczone
-              źródło siły i spokoju, które zawsze było w Tobie.
+              Odnajdź równowagę wewnętrzną i źródło siły
+              oraz spokoju, które zawsze było w Tobie.
             </p>
             <ul className="space-y-1 text-gray-300 text-sm">
               <li className="flex items-start">
                 <span className="text-green-400 mr-2">✓</span>
-                Jak mogę poprawić swoje zdrowie fizyczne i psychiczne?
+                Jak odzyskać wewnętrzny spokój?
               </li>
               <li className="flex items-start">
                 <span className="text-green-400 mr-2">✓</span>
@@ -112,7 +112,7 @@ const ServicesSection = () => {
               </li>
               <li className="flex items-start">
                 <span className="text-green-400 mr-2">✓</span>
-                Czy wyzdrowieję z choroby?
+                Na czym powinnam się teraz skupić?
               </li>
             </ul>
           </div>
@@ -157,9 +157,9 @@ const ServicesSection = () => {
 
         {/* CTA Button */}
         <div className="text-center mt-8">
-          <button className="bg-white text-black px-6 py-3 rounded-xl font-playfair font-medium hover:bg-gray-100 transition-colors">
+          <a href="#zamow" className="inline-block bg-white text-black px-6 py-3 rounded-xl font-playfair font-medium hover:bg-gray-100 transition-colors">
             Zamów wróżbę
-          </button>
+          </a>
         </div>
       </div>
     </section>

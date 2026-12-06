@@ -4,7 +4,7 @@
  * (used for the crossing card in the Celtic Cross).
  */
 
-export type SpreadId = 'three-cards' | 'five-cross' | 'love' | 'celtic-cross';
+export type SpreadId = 'three-cards' | 'five-cross' | 'love' | 'celtic-cross' | 'yearly';
 
 export interface SpreadPosition {
   label: string;
@@ -88,5 +88,19 @@ export const SPREADS: Record<SpreadId, Spread> = {
       { label: 'Nadzieje i obawy', description: 'Czego pragniesz i czego się boisz', col: 5, row: 2 },
       { label: 'Wynik', description: 'Najbardziej prawdopodobny rezultat', col: 5, row: 1 },
     ],
+  },
+  yearly: {
+    id: 'yearly',
+    name: 'Tarot roczny',
+    packageType: 'yearly',
+    pricePLN: 240,
+    cols: 4,
+    rows: 3,
+    positions: Array.from({ length: 12 }, (_, i) => ({
+      label: `${i + 1}. miesiąc`,
+      description: i === 0 ? 'Najbliższe tygodnie' : `Energia ${i + 1}. miesiąca od dziś`,
+      col: (i % 4) + 1,
+      row: Math.floor(i / 4) + 1,
+    })),
   },
 };
