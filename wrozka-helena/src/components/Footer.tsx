@@ -29,11 +29,8 @@ const Footer = () => {
               <Link href="/wrozby" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
                 Wróżby
               </Link>
-              <Link href="/tarot" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
-                Tarot
-              </Link>
-              <Link href="/darmowe-wrozby" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
-                Darmowe wróżby
+              <Link href="/tarot/milosny" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
+                Tarot miłosny
               </Link>
               <Link href="/cennik" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
                 Cennik
@@ -81,7 +78,7 @@ const Footer = () => {
         {/* Copyright */}
         <div className="border-t border-gray-200 pt-8 mt-12">
           <p className="text-gray-500 text-sm text-center">
-            © 2025 <strong>Wróżka Helena</strong>. Wszystkie prawa zastrzeżone.
+            © {new Date().getFullYear()} <strong>Wróżka Helena</strong>. Wszystkie prawa zastrzeżone.
           </p>
 
           {/* Disclaimer - Small font as required */}

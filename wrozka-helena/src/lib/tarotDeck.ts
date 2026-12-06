@@ -1,76 +1,201 @@
+/**
+ * Full 78-card Rider–Waite–Smith tarot deck (Polish + English names).
+ * IDs: 0–21 Major Arcana, 22–35 Wands, 36–49 Cups, 50–63 Swords, 64–77 Pentacles.
+ */
+
+export type Suit = 'major' | 'wands' | 'cups' | 'swords' | 'pentacles';
+
 export interface TarotCard {
   id: number;
   namePL: string;
   nameEN: string;
-  suit: 'major' | 'cups' | 'wands' | 'swords' | 'pentacles';
-  number?: number;
-  keywords: string[];
+  suit: Suit;
+  /** 0–21 for Major Arcana, 1–14 for minor (11 Page, 12 Knight, 13 Queen, 14 King). */
+  number: number;
   meaningUpright: string;
   meaningReversed: string;
 }
 
-export const tarotDeck: TarotCard[] = [
-  // Major Arcana
-  { id: 0, namePL: "Błazen", nameEN: "The Fool", suit: "major", number: 0, keywords: ["nowy początek", "spontaniczność", "wolność"], meaningUpright: "Nowy początek, spontaniczność, wolny duch", meaningReversed: "Nieostrożność, bezmyślność, ryzyko" },
-  { id: 1, namePL: "Mag", nameEN: "The Magician", suit: "major", number: 1, keywords: ["moc", "umiejętności", "determinacja"], meaningUpright: "Siła woli, umiejętności, koncentracja", meaningReversed: "Manipulacja, słaba wola, złe intencje" },
-  { id: 2, namePL: "Wysoka Kapłanka", nameEN: "The High Priestess", suit: "major", number: 2, keywords: ["intuicja", "mądrość", "tajemnica"], meaningUpright: "Intuicja, podświadomość, wewnętrzna mądrość", meaningReversed: "Odłączenie od intuicji, sekreciarstwo" },
-  { id: 3, namePL: "Cesarzowa", nameEN: "The Empress", suit: "major", number: 3, keywords: ["płodność", "femininność", "natura"], meaningUpright: "Płodność, kobiecość, piękno natury", meaningReversed: "Problemy z płodnością, zależność" },
-  { id: 4, namePL: "Cesarz", nameEN: "The Emperor", suit: "major", number: 4, keywords: ["władza", "struktura", "kontrola"], meaningUpright: "Autorytet, struktura, kontrola", meaningReversed: "Tyrania, sztywność, brak kontroli" },
-  { id: 5, namePL: "Hierofanta", nameEN: "The Hierophant", suit: "major", number: 5, keywords: ["tradycja", "religia", "konformizm"], meaningUpright: "Tradycja, duchowość, konformizm", meaningReversed: "Rebeliantctwo, nowe podejście" },
-  { id: 6, namePL: "Kochankowie", nameEN: "The Lovers", suit: "major", number: 6, keywords: ["miłość", "związki", "wybory"], meaningUpright: "Miłość, harmonia, wybory serca", meaningReversed: "Problemy w związku, błędne wybory" },
-  { id: 7, namePL: "Rydwan", nameEN: "The Chariot", suit: "major", number: 7, keywords: ["determinacja", "sukces", "kontrola"], meaningUpright: "Determinacja, sukces, siła woli", meaningReversed: "Brak kontroli, porażka, agresja" },
-  { id: 8, namePL: "Siła", nameEN: "Strength", suit: "major", number: 8, keywords: ["siła", "odwaga", "cierpliwość"], meaningUpright: "Wewnętrzna siła, odwaga, cierpliwość", meaningReversed: "Słabość, brak pewności siebie" },
-  { id: 9, namePL: "Pustelnik", nameEN: "The Hermit", suit: "major", number: 9, keywords: ["samotność", "mądrość", "poszukiwanie"], meaningUpright: "Introspetkcja, poszukiwanie prawdy", meaningReversed: "Izolacja, unikanie pomocy" },
-  { id: 10, namePL: "Koło Fortuny", nameEN: "Wheel of Fortune", suit: "major", number: 10, keywords: ["szczęście", "zmiana", "przeznaczenie"], meaningUpright: "Szczęście, pozytywne zmiany, przeznaczenie", meaningReversed: "Pech, brak kontroli, opór przed zmianą" },
-  { id: 11, namePL: "Sprawiedliwość", nameEN: "Justice", suit: "major", number: 11, keywords: ["sprawiedliwość", "prawda", "równowaga"], meaningUpright: "Sprawiedliwość, prawda, równowaga", meaningReversed: "Niesprawiedliwość, oszustwo, brak równowagi" },
-  { id: 12, namePL: "Powieszony", nameEN: "The Hanged Man", suit: "major", number: 12, keywords: ["ofiara", "oczekiwanie", "zawieszenie"], meaningUpright: "Poświęcenie, nowa perspektywa, czekanie", meaningReversed: "Opór, stagnacja, fałszywe poświęcenie" },
-  { id: 13, namePL: "Śmierć", nameEN: "Death", suit: "major", number: 13, keywords: ["transformacja", "koniec", "odnowa"], meaningUpright: "Transformacja, koniec cyklu, odnowa", meaningReversed: "Opór przed zmianą, stagnacja" },
-  { id: 14, namePL: "Umiarkowanie", nameEN: "Temperance", suit: "major", number: 14, keywords: ["równowaga", "umiakowość", "cierpliwość"], meaningUpright: "Równowaga, harmonia, cierpliwość", meaningReversed: "Niecierpliwość, ekstreny, brak równowagi" },
-  { id: 15, namePL: "Diabeł", nameEN: "The Devil", suit: "major", number: 15, keywords: ["pokusa", "więzy", "materializm"], meaningUpright: "Pokusa, więzy, materializm", meaningReversed: "Uwolnienie, przezwyciężenie pokus" },
-  { id: 16, namePL: "Wieża", nameEN: "The Tower", suit: "major", number: 16, keywords: ["zniszczenie", "rewelacja", "nagła zmiana"], meaningUpright: "Nagłe zmiany, zniszczenie, rewelacja", meaningReversed: "Unikanie zmiany, wewnętrzne przewroty" },
-  { id: 17, namePL: "Gwiazda", nameEN: "The Star", suit: "major", number: 17, keywords: ["nadzieja", "inspiracja", "duchowość"], meaningUpright: "Nadzieja, inspiracja, duchowe przewodnictwo", meaningReversed: "Rozpacz, brak wiary, utrata kierunku" },
-  { id: 18, namePL: "Księżyc", nameEN: "The Moon", suit: "major", number: 18, keywords: ["iluzja", "intuicja", "nieświadomość"], meaningUpright: "Iluzja, oszustwa, podświadomość", meaningReversed: "Uwolnienie od iluzji, jasność" },
-  { id: 19, namePL: "Słońce", nameEN: "The Sun", suit: "major", number: 19, keywords: ["radość", "sukces", "optymizm"], meaningUpright: "Radość, sukces, optymizm", meaningReversed: "Tymczasowe niepowodzenia, pesymizm" },
-  { id: 20, namePL: "Sąd", nameEN: "Judgement", suit: "major", number: 20, keywords: ["odrodzenie", "przebudzenie", "drugia szansa"], meaningUpright: "Odrodzenie, przebudzenie, drugia szansa", meaningReversed: "Samoocena, wybaczenie sobie" },
-  { id: 21, namePL: "Świat", nameEN: "The World", suit: "major", number: 21, keywords: ["zakończenie", "spełnienie", "jedność"], meaningUpright: "Zakończenie, spełnienie, osiągnięcie celów", meaningReversed: "Niedokończone sprawy, brak zamknięcia" },
+/** A card as drawn in a spread. */
+export interface DrawnCard {
+  card: TarotCard;
+  reversed: boolean;
+}
 
-  // Cups (Kielichy)
-  { id: 22, namePL: "As Kielichów", nameEN: "Ace of Cups", suit: "cups", number: 1, keywords: ["nowa miłość", "emocje", "intuicja"], meaningUpright: "Nowa miłość, emocjonalny początek", meaningReversed: "Blokady emocjonalne, odrzucenie" },
-  { id: 23, namePL: "Dwójka Kielichów", nameEN: "Two of Cups", suit: "cups", number: 2, keywords: ["partnerstwo", "miłość", "związek"], meaningUpright: "Miłość, partnerstwo, związki", meaningReversed: "Problemy w związku, niezgoda" },
-  { id: 24, namePL: "Trójka Kielichów", nameEN: "Three of Cups", suit: "cups", number: 3, keywords: ["przyjaźń", "świętowanie", "radość"], meaningUpright: "Przyjaźń, świętowanie, wspólnota", meaningReversed: "Przesadne przyjemności, konflikty" },
-  { id: 25, namePL: "Czwórka Kielichów", nameEN: "Four of Cups", suit: "cups", number: 4, keywords: ["apatia", "kontemplacja", "niezadowolenie"], meaningUpright: "Apatia, medytacja, ponowne ocenienie", meaningReversed: "Motywacja, nowe możliwości" },
-  { id: 26, namePL: "Piątka Kielichów", nameEN: "Five of Cups", suit: "cups", number: 5, keywords: ["żal", "utrata", "żałoba"], meaningUpright: "Żal, utrata, rozczarowanie", meaningReversed: "Akceptacja, nadzieja, wybaczenie" },
+type Meaning = [upright: string, reversed: string];
 
-  // Wands (Buławy)
-  { id: 27, namePL: "As Buław", nameEN: "Ace of Wands", suit: "wands", number: 1, keywords: ["nowy początek", "inspiracja", "kreatywność"], meaningUpright: "Nowy początek, inspiracja, kreatywność", meaningReversed: "Blokady kreatywne, brak kierunku" },
-  { id: 28, namePL: "Dwójka Buław", nameEN: "Two of Wands", suit: "wands", number: 2, keywords: ["planowanie", "przyszłość", "decyzje"], meaningUpright: "Planowanie przyszłości, osobista moc", meaningReversed: "Brak planów, niepewność" },
-  { id: 29, namePL: "Trójka Buław", nameEN: "Three of Wands", suit: "wands", number: 3, keywords: ["ekspansja", "perspektywy", "handel"], meaningUpright: "Ekspansja, dalekosiężne planowanie", meaningReversed: "Brak perspektyw, niepowodzenia" },
-
-  // Swords (Miecze)
-  { id: 30, namePL: "As Mieczy", nameEN: "Ace of Swords", suit: "swords", number: 1, keywords: ["jasność", "prawda", "nowy pomysł"], meaningUpright: "Nowy pomysł, jasność myślenia, prawda", meaningReversed: "Zamieszanie, fałszywe idee" },
-  { id: 31, namePL: "Dwójka Mieczy", nameEN: "Two of Swords", suit: "swords", number: 2, keywords: ["wybór", "dylemat", "równowaga"], meaningUpright: "Trudny wybór, stagnacja, dylemat", meaningReversed: "Podjęcie decyzji, jasność" },
-
-  // Pentacles (Monety)
-  { id: 32, namePL: "As Monet", nameEN: "Ace of Pentacles", suit: "pentacles", number: 1, keywords: ["nowa możliwość", "manifestacja", "prosperita"], meaningUpright: "Nowa możliwość finansowa, manifestacja", meaningReversed: "Utracone możliwości, materializm" },
-  { id: 33, namePL: "Dwójka Monet", nameEN: "Two of Pentacles", suit: "pentacles", number: 2, keywords: ["równowaga", "adaptacja", "priorytet"], meaningUpright: "Balansowanie priorytetów, adaptacja", meaningReversed: "Przeciążenie, brak organizacji" },
-
-  // ... Add more cards as needed. For now, I'll add a few more key cards
-
-  { id: 34, namePL: "Dziewięć Mieczy", nameEN: "Nine of Swords", suit: "swords", number: 9, keywords: ["lęk", "niepokój", "bezsenność"], meaningUpright: "Lęk, niepokój, koszmary", meaningReversed: "Nadzieja, przezwyciężenie lęków" },
-  { id: 35, namePL: "Cztery Buław", nameEN: "Four of Wands", suit: "wands", number: 4, keywords: ["stabilność", "świętowanie", "dom"], meaningUpright: "Stabilność, świętowanie, harmonia w domu", meaningReversed: "Brak harmonii, nieukończone projekty" },
-  { id: 36, namePL: "Cztery Kielichy", nameEN: "Four of Cups", suit: "cups", number: 4, keywords: ["rozczarowanie", "apatia", "kontemplacja"], meaningUpright: "Apatia, medytacja, ponowne ocenienie", meaningReversed: "Motywacja, nowe możliwości" },
-  { id: 37, namePL: "Paź Monet", nameEN: "Page of Pentacles", suit: "pentacles", keywords: ["student", "praktyczność", "nowe umiejętności"], meaningUpright: "Nowe możliwości nauki, praktyczność", meaningReversed: "Brak skupienia, prokrastynacja" },
+const MAJOR: [nameEN: string, namePL: string, ...Meaning][] = [
+  ['The Fool', 'Błazen', 'Nowy początek, spontaniczność, odwaga, by zaufać drodze', 'Lekkomyślność, nieprzemyślane ryzyko, strach przed krokiem w nieznane'],
+  ['The Magician', 'Mag', 'Siła woli, umiejętności, wszystko, czego potrzebujesz, masz już w rękach', 'Manipulacja, rozproszenie, niewykorzystany potencjał'],
+  ['The High Priestess', 'Wysoka Kapłanka', 'Intuicja, wewnętrzna mądrość, ukryta wiedza', 'Ignorowanie intuicji, sekrety, odcięcie od siebie'],
+  ['The Empress', 'Cesarzowa', 'Obfitość, troska, kobiecość, rozkwit', 'Zależność, zaniedbanie siebie, blokada twórcza'],
+  ['The Emperor', 'Cesarz', 'Struktura, autorytet, stabilność, odpowiedzialność', 'Sztywność, nadmierna kontrola, nadużycie władzy'],
+  ['The Hierophant', 'Hierofant', 'Tradycja, nauka, wartości, mentor', 'Bunt przeciw schematom, własna droga, dogmatyzm'],
+  ['The Lovers', 'Kochankowie', 'Miłość, harmonia, ważny wybór zgodny z sercem', 'Niezgoda, rozdźwięk wartości, trudny wybór'],
+  ['The Chariot', 'Rydwan', 'Determinacja, zwycięstwo, kontrola nad kierunkiem', 'Brak kierunku, rozproszenie sił, przeszkody'],
+  ['Strength', 'Siła', 'Wewnętrzna siła, odwaga, cierpliwość, łagodność', 'Zwątpienie w siebie, słabość, utrata panowania'],
+  ['The Hermit', 'Pustelnik', 'Refleksja, samotność z wyboru, poszukiwanie prawdy', 'Izolacja, wycofanie, unikanie ludzi'],
+  ['Wheel of Fortune', 'Koło Fortuny', 'Zmiana losu, cykle, szczęśliwy zwrot', 'Pech, opór wobec zmian, powtarzające się schematy'],
+  ['Justice', 'Sprawiedliwość', 'Prawda, uczciwość, przyczyna i skutek', 'Niesprawiedliwość, unikanie odpowiedzialności'],
+  ['The Hanged Man', 'Wisielec', 'Zawieszenie, nowa perspektywa, świadome odpuszczenie', 'Stagnacja, opór, niepotrzebne poświęcenie'],
+  ['Death', 'Śmierć', 'Koniec etapu, transformacja, miejsce na nowe', 'Opór przed zmianą, trzymanie się przeszłości'],
+  ['Temperance', 'Umiarkowanie', 'Równowaga, cierpliwość, złoty środek', 'Brak równowagi, przesada, pośpiech'],
+  ['The Devil', 'Diabeł', 'Pokusa, przywiązanie, toksyczne więzi', 'Uwolnienie się, odzyskanie kontroli'],
+  ['The Tower', 'Wieża', 'Nagła zmiana, przebudzenie, upadek złudzeń', 'Odkładanie nieuniknionego, lęk przed zmianą'],
+  ['The Star', 'Gwiazda', 'Nadzieja, odnowa, inspiracja, spokój', 'Zniechęcenie, utrata wiary, brak motywacji'],
+  ['The Moon', 'Księżyc', 'Iluzja, lęki, podświadomość, niejasność', 'Rozwianie wątpliwości, prawda wychodzi na jaw'],
+  ['The Sun', 'Słońce', 'Radość, sukces, witalność, jasność', 'Chwilowe przygaszenie, zbyt wysokie oczekiwania'],
+  ['Judgement', 'Sąd Ostateczny', 'Przebudzenie, rozliczenie, nowe powołanie', 'Wątpliwości wobec siebie, unikanie lekcji'],
+  ['The World', 'Świat', 'Spełnienie, domknięcie cyklu, integracja', 'Niedokończone sprawy, brak domknięcia'],
 ];
 
-export const getRandomCards = (count: number): TarotCard[] => {
-  const shuffled = [...tarotDeck].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, count);
+const RANKS_PL = ['As', 'Dwójka', 'Trójka', 'Czwórka', 'Piątka', 'Szóstka', 'Siódemka', 'Ósemka', 'Dziewiątka', 'Dziesiątka', 'Paź', 'Rycerz', 'Królowa', 'Król'];
+const RANKS_EN = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'];
+
+const SUITS: { suit: Exclude<Suit, 'major'>; pl: string; en: string; meanings: Meaning[] }[] = [
+  {
+    suit: 'wands', pl: 'Buław', en: 'Wands',
+    meanings: [
+      ['Inspiracja, nowy projekt, iskra twórcza', 'Opóźnienia, brak zapału, zmarnowana szansa'],
+      ['Planowanie przyszłości, decyzja o kierunku', 'Strach przed nieznanym, brak planu'],
+      ['Ekspansja, wizja, pierwsze efekty', 'Przeszkody w rozwoju, rozczarowanie wynikami'],
+      ['Świętowanie, stabilny dom, harmonia', 'Niestabilność, napięcia w domu'],
+      ['Rywalizacja, konflikt, ścieranie się racji', 'Unikanie konfliktu, porozumienie'],
+      ['Sukces, uznanie, publiczne zwycięstwo', 'Pycha, brak uznania, upadek'],
+      ['Obrona swojego stanowiska, wytrwałość', 'Przytłoczenie, rezygnacja'],
+      ['Szybki rozwój, wiadomości, ruch', 'Opóźnienia, frustracja, pośpiech'],
+      ['Odporność, ostatnia prosta, czujność', 'Wyczerpanie, paranoja, upór'],
+      ['Ciężar odpowiedzialności, przeciążenie', 'Zrzucenie ciężaru, delegowanie'],
+      ['Entuzjazm, odkrywanie, dobre wieści', 'Niecierpliwość, brak kierunku'],
+      ['Działanie, przygoda, energia', 'Porywczość, brak wytrwałości'],
+      ['Pewność siebie, ciepło, determinacja', 'Zazdrość, niepewność, wypalenie'],
+      ['Wizjoner, przywództwo, odwaga', 'Despotyzm, impulsywność'],
+    ],
+  },
+  {
+    suit: 'cups', pl: 'Kielichów', en: 'Cups',
+    meanings: [
+      ['Nowa miłość, otwarcie serca, emocjonalny początek', 'Zablokowane uczucia, pustka emocjonalna'],
+      ['Partnerstwo, wzajemność, połączenie', 'Rozdźwięk, brak równowagi w relacji'],
+      ['Przyjaźń, świętowanie, wspólnota', 'Plotki, nadmiar, oddalenie od bliskich'],
+      ['Apatia, kontemplacja, przeoczone okazje', 'Przebudzenie, nowa motywacja'],
+      ['Żal, strata, skupienie na tym, co minęło', 'Akceptacja, powrót nadziei'],
+      ['Wspomnienia, nostalgia, niewinność', 'Życie przeszłością, nierealne oczekiwania'],
+      ['Złudzenia, wiele możliwości, marzenia', 'Jasność, konkretny wybór'],
+      ['Odejście, szukanie głębszego sensu', 'Strach przed odejściem, dryfowanie'],
+      ['Spełnienie życzeń, zadowolenie', 'Niedosyt, materializm'],
+      ['Szczęście rodzinne, harmonia, spełnienie', 'Nieporozumienia w rodzinie, rozbite ideały'],
+      ['Wiadomość uczuciowa, wrażliwość, intuicja', 'Niedojrzałość emocjonalna, rozczarowanie'],
+      ['Romantyczna propozycja, urok, idealizm', 'Huśtawka nastrojów, nierealne obietnice'],
+      ['Empatia, troska, intuicja', 'Nadwrażliwość, zależność emocjonalna'],
+      ['Dojrzałość emocjonalna, spokój, mądrość', 'Manipulacja emocjami, chłód'],
+    ],
+  },
+  {
+    suit: 'swords', pl: 'Mieczy', en: 'Swords',
+    meanings: [
+      ['Jasność umysłu, prawda, przełom', 'Zamęt, błędna ocena'],
+      ['Impas, trudna decyzja, wyparcie', 'Nadmiar informacji, decyzja odkładana'],
+      ['Ból serca, rozczarowanie, smutek', 'Gojenie ran, wybaczenie'],
+      ['Odpoczynek, regeneracja, wycofanie', 'Niepokój, wypalenie, powrót do działania'],
+      ['Konflikt, wygrana kosztem innych', 'Pojednanie, zakończenie sporu'],
+      ['Przejście, zostawienie trudności za sobą', 'Opór przed zmianą, niedokończone sprawy'],
+      ['Spryt, strategia, ukryte działania', 'Ujawnienie prawdy, wyrzuty sumienia'],
+      ['Ograniczenie, poczucie uwięzienia', 'Uwolnienie, nowe spojrzenie'],
+      ['Lęk, zamartwianie się, bezsenność', 'Wyjście z kryzysu, nadzieja'],
+      ['Bolesne zakończenie, dno', 'Odrodzenie, najgorsze już za Tobą'],
+      ['Ciekawość, czujność, nowe idee', 'Plotki, pochopne słowa'],
+      ['Szybkie działanie, ambicja, bezpośredniość', 'Brak planu, impulsywność'],
+      ['Niezależność, jasny osąd, szczerość', 'Surowość, zgorzknienie'],
+      ['Autorytet intelektualny, prawda, sprawiedliwość', 'Manipulacja, nadużycie władzy'],
+    ],
+  },
+  {
+    suit: 'pentacles', pl: 'Monet', en: 'Pentacles',
+    meanings: [
+      ['Nowa szansa finansowa, dobrobyt', 'Stracona okazja, złe planowanie'],
+      ['Żonglowanie obowiązkami, elastyczność', 'Przeciążenie, chaos w finansach'],
+      ['Współpraca, rzemiosło, docenienie pracy', 'Brak współpracy, niska jakość'],
+      ['Oszczędność, bezpieczeństwo, kontrola', 'Chciwość, kurczowe trzymanie się'],
+      ['Trudności materialne, poczucie wykluczenia', 'Poprawa sytuacji, pomoc z zewnątrz'],
+      ['Hojność, dzielenie się, wsparcie', 'Długi, nierówna wymiana'],
+      ['Cierpliwość, długoterminowa inwestycja', 'Niecierpliwość, słabe efekty'],
+      ['Pracowitość, rozwój umiejętności', 'Perfekcjonizm, brak zaangażowania'],
+      ['Niezależność, komfort, owoce pracy', 'Nadmierna praca, zależność finansowa'],
+      ['Dziedzictwo, stabilność rodziny, bogactwo', 'Konflikty o pieniądze, niestabilność'],
+      ['Nauka, nowe możliwości, ambicja', 'Brak postępów, odkładanie'],
+      ['Sumienność, rutyna, wytrwałość', 'Stagnacja, nuda, lenistwo'],
+      ['Praktyczna troska, dostatek, bezpieczeństwo domu', 'Zaniedbanie siebie, zależność'],
+      ['Sukces materialny, przedsiębiorczość, stabilność', 'Chciwość, materializm'],
+    ],
+  },
+];
+
+function buildDeck(): TarotCard[] {
+  const deck: TarotCard[] = MAJOR.map(([nameEN, namePL, up, rev], i) => ({
+    id: i,
+    nameEN,
+    namePL,
+    suit: 'major',
+    number: i,
+    meaningUpright: up,
+    meaningReversed: rev,
+  }));
+
+  for (const s of SUITS) {
+    s.meanings.forEach(([up, rev], r) => {
+      deck.push({
+        id: deck.length,
+        nameEN: `${RANKS_EN[r]} of ${s.en}`,
+        namePL: `${RANKS_PL[r]} ${s.pl}`,
+        suit: s.suit,
+        number: r + 1,
+        meaningUpright: up,
+        meaningReversed: rev,
+      });
+    });
+  }
+  return deck;
+}
+
+export const tarotDeck: TarotCard[] = buildDeck();
+
+export const getCardById = (id: number): TarotCard | undefined => tarotDeck[id];
+
+export const getCardsByIds = (ids: number[]): TarotCard[] =>
+  ids.map(getCardById).filter((c): c is TarotCard => Boolean(c));
+
+/** Cryptographically random integer in [0, max). */
+function randomInt(max: number): number {
+  const buf = new Uint32Array(1);
+  globalThis.crypto.getRandomValues(buf);
+  return buf[0] % max;
+}
+
+/** Fisher–Yates shuffle with a random orientation per card. */
+export function shuffleDeck(reversedChance = 0.3): DrawnCard[] {
+  const cards = [...tarotDeck];
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards.map((card) => ({ card, reversed: randomInt(1000) < reversedChance * 1000 }));
+}
+
+const ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
+
+export const SUIT_SYMBOL: Record<Suit, string> = {
+  major: '✶',
+  wands: '♣',
+  cups: '♥',
+  swords: '♠',
+  pentacles: '♦',
 };
 
-export const getCardById = (id: number): TarotCard | undefined => {
-  return tarotDeck.find(card => card.id === id);
-};
-
-export const getCardsByIds = (ids: number[]): TarotCard[] => {
-  return ids.map(id => getCardById(id)).filter(Boolean) as TarotCard[];
-};
+/** Short label shown in the card's top corner. */
+export function cardIndexLabel(card: TarotCard): string {
+  if (card.suit === 'major') return ROMAN[card.number];
+  if (card.number === 1) return 'A';
+  if (card.number <= 10) return String(card.number);
+  return ['P', 'R', 'Q', 'K'][card.number - 11];
+}

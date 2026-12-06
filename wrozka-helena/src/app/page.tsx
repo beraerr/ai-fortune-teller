@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
-import TestimonialsSection from "@/components/TestimonialsSection";
+import HowItWorksSection from "@/components/HowItWorksSection";
 import ServicesSection from "@/components/ServicesSection";
 import WorkshopSection from "@/components/WorkshopSection";
 import QuoteSection from "@/components/QuoteSection";
@@ -13,7 +13,7 @@ export default function Home() {
       <Header />
       <main className="pt-0">
         <HeroSection />
-        <TestimonialsSection />
+        <HowItWorksSection />
         <ServicesSection />
         <WorkshopSection />
         <QuoteSection />

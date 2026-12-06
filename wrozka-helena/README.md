@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wróżka Helena — AI Tarot
 
-## Getting Started
+Next.js 15 (App Router) + Tailwind. Tarot readings generated with OpenAI, payments via Stripe Checkout (card, BLIK, Przelewy24).
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # fill in what you have; everything is optional for local testing
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `OPENAI_API_KEY` the reading is a placeholder. In development each tarot page shows a
+**[DEV] Wygeneruj bez płatności** button under the order form, so the whole game can be tested
+without Stripe. The button and the free `/api/ai-reading` access do not exist in production builds.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+node .next/standalone/server.js   # copy .next/static and public/ next to it, see Next.js "standalone" docs
+```
 
-## Learn More
+## Structure
 
-To learn more about Next.js, take a look at the following resources:
+| Path | What |
+| --- | --- |
+| `src/lib/tarotDeck.ts` | Full 78-card deck, shuffle (crypto RNG) with reversed cards |
+| `src/lib/spreads.ts` | Spread definitions: positions, grid layout, price |
+| `src/lib/packages.ts` | Question packages + single price table used by checkout |
+| `src/components/tarot/` | `TarotSpreadGame` (the game), `SpreadPage` (page shell), card view |
+| `src/components/ScrollReveal.tsx` | Site-wide scroll animations (`data-reveal`, `data-no-reveal`) |
+| `src/app/api/ai-reading` | Reading generation (closed in production until the paid flow is done) |
+| `src/app/api/create-checkout` | Stripe Checkout session; reading details travel in metadata |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Before going live
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Paid flow: webhook → generate reading → store → show on `/dziekujemy` + e-mail
+- Final texts for `/regulamin` and `/polityka-prywatnosci`
+- `NEXT_PUBLIC_CONTACT_EMAIL`
