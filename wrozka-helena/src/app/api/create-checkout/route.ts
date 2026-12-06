@@ -1,81 +1,65 @@
 import { NextResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe-server';
 import { CHECKOUT_PACKAGES } from '@/lib/packages';
+import { parseReadingRequest } from '@/lib/reading';
+import { attachSession, createOrder } from '@/lib/orders';
 
+export const runtime = 'nodejs';
 
+/**
+ * Creates the order (with the drawn cards and questions) and a Stripe Checkout
+ * session for it. The reading is generated only after Stripe confirms payment.
+ */
 export async function POST(request: Request) {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    return NextResponse.json({ error: 'Payments are not configured (STRIPE_SECRET_KEY)' }, { status: 503 });
+  }
+
+  let body: Record<string, unknown>;
   try {
-    const body = await request.json();
-    const packageType: string = body.packageType;
-    const customerEmail: string | undefined = body.email || body.customerEmail || undefined;
-    const customerName: string = (body.name || body.customerName || '').toString().slice(0, 60);
-    const cards: { id: number; reversed: boolean }[] = Array.isArray(body.cards) ? body.cards : [];
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
 
-    // Validate package type
-    if (!CHECKOUT_PACKAGES[packageType]) {
-      return NextResponse.json(
-        { error: 'Invalid package type' },
-        { status: 400 }
-      );
-    }
+  const parsed = parseReadingRequest(body, { requireEmail: true });
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
-    // Check for Stripe secret key
-    if (!process.env.STRIPE_SECRET_KEY) {
-      return NextResponse.json(
-        { error: 'Stripe not configured' },
-        { status: 500 }
-      );
-    }
+  const pkg = CHECKOUT_PACKAGES[parsed.packageType];
+  const order = createOrder(parsed.input, parsed.email, parsed.packageType);
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  const backTo = parsed.input.spreadId ? request.headers.get('referer') || `${appUrl}/wrozby` : `${appUrl}/#zamow`;
 
-    const stripe = getStripe();
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const package_info = CHECKOUT_PACKAGES[packageType];
-
-    // Create Stripe checkout session
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card', 'blik', 'p24'], // Polish payment methods
+  try {
+    const session = await getStripe().checkout.sessions.create({
+      mode: 'payment',
+      payment_method_types: ['card', 'blik', 'p24'],
+      locale: 'pl',
+      customer_email: parsed.email,
+      client_reference_id: order.id,
+      metadata: { order_id: order.id, package_type: parsed.packageType },
+      payment_intent_data: { metadata: { order_id: order.id } },
       line_items: [
         {
+          quantity: 1,
           price_data: {
             currency: 'pln',
+            unit_amount: pkg.amount,
             product_data: {
-              name: `Wróżka Helena - ${package_info.name}`,
-              description: 'Interpretacja przygotowana przez AI — dostępna od razu po płatności',
+              name: `Wróżka Helena — ${pkg.name}`,
+              description: 'Interpretacja Tarota przygotowana przez AI, dostępna od razu po płatności',
               images: [`${appUrl}/images/icons/tarot_tarot.jpg`],
             },
-            unit_amount: package_info.amount,
           },
-          quantity: 1,
         },
       ],
-      mode: 'payment',
-      success_url: `${appUrl}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/cennik`,
-      customer_email: customerEmail,
-      // Everything needed to generate the reading after payment (Stripe limit: 500 chars per value).
-      metadata: {
-        package_type: packageType,
-        spread_id: String(body.spreadId ?? '').slice(0, 40),
-        customer_name: customerName,
-        birth_date: String(body.birthDate ?? '').slice(0, 10),
-        question: String(body.question ?? '').slice(0, 400),
-        // Question packages: one metadata field per question.
-        ...Object.fromEntries(
-          (Array.isArray(body.questions) ? body.questions : [])
-            .slice(0, 5)
-            .map((q: unknown, i: number) => [`question_${i + 1}`, String(q).slice(0, 400)])
-        ),
-        cards: cards.map((c) => `${Number(c.id)}${c.reversed ? 'r' : ''}`).join(',').slice(0, 200),
-      },
+      success_url: `${appUrl}/wrozba/${order.id}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: backTo,
     });
-
-    return NextResponse.json({ url: session.url });
-
+    attachSession(order.id, session.id);
+    return NextResponse.json({ url: session.url, orderId: order.id });
   } catch (error) {
-    console.error('Error creating checkout session:', error);
-    return NextResponse.json(
-      { error: 'Failed to create checkout session' },
-      { status: 500 }
-    );
+    console.error(`[checkout] order ${order.id}: Stripe session failed`, error);
+    return NextResponse.json({ error: 'Nie udało się rozpocząć płatności. Spróbuj ponownie.' }, { status: 502 });
   }
 }
