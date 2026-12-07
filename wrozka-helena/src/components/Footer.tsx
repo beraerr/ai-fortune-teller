@@ -87,6 +87,10 @@ const Footer = () => {
               zawsze należą do Ciebie. Usługi są dla osób pełnoletnich i nie zastępują profesjonalnej pomocy. Korzystaj z nich
               świadomie, a odnajdziesz w nich cenne wskazówki na swojej ścieżce życia.
             </p>
+            <p className="text-gray-400 text-xs max-w-6xl mx-auto leading-relaxed mt-2">
+              Wróżka Helena to projekt portfolio. Postać Heleny, jej historia oraz opinie klientów są treściami
+              demonstracyjnymi (fikcyjnymi). Interpretacje kart przygotowuje sztuczna inteligencja.
+            </p>
           </div>
         </div>
       </div>
