@@ -81,6 +81,12 @@ const Header = () => {
               {t.nav.reviews}
             </Link>
             <Link
+              href="/warsztaty"
+              className="text-gray-700 hover:text-gray-900 transition-colors font-lato uppercase text-sm tracking-wider font-medium"
+            >
+              {t.nav.workshops}
+            </Link>
+            <Link
               href="/blog"
               className="text-gray-700 hover:text-gray-900 transition-colors font-lato uppercase text-sm tracking-wider font-medium"
             >
@@ -153,6 +159,9 @@ const Header = () => {
               </Link>
               <Link href="/opinie" className="text-gray-700 font-lato uppercase text-sm tracking-wider font-medium py-2">
                 {t.nav.reviews}
+              </Link>
+              <Link href="/warsztaty" className="text-gray-700 font-lato uppercase text-sm tracking-wider font-medium py-2">
+                {t.nav.workshops}
               </Link>
               <Link href="/blog" className="text-gray-700 font-lato uppercase text-sm tracking-wider font-medium py-2">
                 {t.nav.blog}

@@ -34,6 +34,7 @@ export interface Translations {
     pricing: string;
     reviews: string;
     blog: string;
+    workshops: string;
     contact: string;
     tarotLove: string;
     tarot3Cards: string;
@@ -199,6 +200,7 @@ export const translations: Record<Language, Translations> = {
       pricing: 'CENNIK',
       reviews: 'OPINIE',
       blog: 'BLOG',
+      workshops: 'WARSZTATY',
       contact: 'KONTAKT',
       tarotLove: 'TAROT MIŁOSNY',
       tarot3Cards: 'TAROT Z 3 KART',
@@ -348,6 +350,7 @@ export const translations: Record<Language, Translations> = {
       pricing: 'PRICING',
       reviews: 'REVIEWS',
       blog: 'BLOG',
+      workshops: 'WORKSHOPS',
       contact: 'CONTACT',
       tarotLove: 'LOVE TAROT',
       tarot3Cards: '3 CARDS TAROT',
