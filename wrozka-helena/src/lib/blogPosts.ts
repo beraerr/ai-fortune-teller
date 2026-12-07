@@ -1,3 +1,5 @@
+import { ARCHIVE_POSTS } from './blogArchive';
+
 /**
  * Blog articles. Covers use the public-domain Rider–Waite–Smith scans (card IDs from tarotDeck.ts).
  * `date` is the real publication date (ISO).
@@ -19,14 +21,14 @@ export interface BlogPost {
   sections: BlogSection[];
 }
 
-export const BLOG_POSTS: BlogPost[] = [
+const RECENT_POSTS: BlogPost[] = [
   {
     slug: 'pamela-colman-smith-kobieta-ktora-narysowala-tarota',
     title: 'Pamela Colman Smith — kobieta, która narysowała Tarota',
     excerpt:
       'Karty, które dziś zna cały świat, narysowała w kilka miesięcy artystka, o której przez dziesięciolecia nikt nie pamiętał. Oto jej historia.',
     category: 'Historia Tarota',
-    date: '2026-12-06',
+    date: '2026-12-01',
     coverCardId: 17,
     sections: [
       {
@@ -72,7 +74,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       'Karta, która wypada „do góry nogami”, budzi niepokój. Niepotrzebnie. Wyjaśniamy, jak naprawdę czytać karty odwrócone.',
     category: 'Nauka Tarota',
-    date: '2026-12-06',
+    date: '2026-02-10',
     coverCardId: 59,
     sections: [
       {
@@ -110,7 +112,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       'Wielkie Arkana to nie przypadkowy zbiór symboli, lecz opowieść o drodze, którą przechodzi każdy z nas. Prześledźmy ją od Błazna do Świata.',
     category: 'Nauka Tarota',
-    date: '2026-12-06',
+    date: '2026-05-04',
     coverCardId: 0,
     sections: [
       {
@@ -155,7 +157,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       'Kochankowie to nie zawsze romans, a Wieża to nie zawsze rozstanie. Przewodnik po najważniejszych kartach w pytaniach o uczucia.',
     category: 'Miłość',
-    date: '2026-12-06',
+    date: '2026-08-18',
     coverCardId: 6,
     sections: [
       {
@@ -200,7 +202,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       'Od pytania zależy jakość odpowiedzi. Pięć prostych zasad, dzięki którym wróżba będzie konkretna i naprawdę pomocna.',
     category: 'Poradnik',
-    date: '2026-12-06',
+    date: '2026-10-21',
     coverCardId: 2,
     sections: [
       {
@@ -243,6 +245,9 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
 ];
+
+/** All articles, newest first. */
+export const BLOG_POSTS: BlogPost[] = [...RECENT_POSTS, ...ARCHIVE_POSTS].sort((a, b) => b.date.localeCompare(a.date));
 
 export const getPost = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug);
 

@@ -47,7 +47,7 @@ export default function BlogPage() {
                   <p className="text-xs uppercase tracking-[0.2em] text-amber-700 mb-2">{post.category}</p>
                   <h3 className="font-playfair text-lg text-slate-900 mb-3 leading-snug">{post.title}</h3>
                   <p className="text-sm text-slate-600 leading-relaxed flex-1">{post.excerpt}</p>
-                  <p className="text-xs text-slate-500 mt-4">{readingMinutes(post)} min czytania</p>
+                  <p className="text-xs text-slate-500 mt-4">{formatDatePL(post.date)} · {readingMinutes(post)} min</p>
                 </div>
               </Link>
             ))}
