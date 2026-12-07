@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { cardImageSrc, getCardById } from '@/lib/tarotDeck';
+import Certificate, { type CertificateData } from '@/components/Certificate';
 
 export const metadata: Metadata = { title: 'O mnie — historia Heleny | Wróżka Helena' };
 
@@ -55,7 +56,7 @@ const CHAPTERS = [
     title: 'Karty Pameli',
     text: [
       'Odile namówiła mnie, żebym poznała „angielską” talię — tę, którą w 1909 roku narysowała Pamela Colman Smith. Pojechałam do Londynu, pracowałam w antykwariacie w Bloomsbury i godzinami siedziałam w bibliotekach nad historią talii Ridera–Waite’a–Smith, symboliką i tradycją, z której wyrosła.',
-      'Ukończyłam tam kurs symboliki i historii Tarota oraz roczne szkolenie z komunikacji opartej na empatii. To ono nauczyło mnie, jak mówić o trudnych kartach tak, żeby nikogo nie skrzywdzić.',
+      'W 2008 roku zdobyłam tam certyfikat ukończenia kursu symboliki i historii Tarota, a potem przeszłam roczne szkolenie z komunikacji opartej na empatii. To ono nauczyło mnie, jak mówić o trudnych kartach tak, żeby nikogo nie skrzywdzić.',
     ],
   },
   {
@@ -65,6 +66,7 @@ const CHAPTERS = [
     title: 'Powrót',
     text: [
       'Wróciłam do Polski i zamieszkałam w Warszawie. Najpierw czytałam karty znajomym, potem ich znajomym. Od 2012 roku prowadzę warsztaty dla osób, które chcą nauczyć się czytać Tarota samodzielnie — bez strachu i bez magicznych obietnic.',
+      'W kolejnych latach ukończyłam w Krakowie kursy numerologii i astrologii. Dziś łączę je z kartami, kiedy ktoś poda swoją datę urodzenia — liczba i znak zodiaku nie zastępują kart, ale dodają im kontekstu.',
       'Dziś najczęściej przychodzą do mnie ludzie w momencie zmiany: po rozstaniu, przed przeprowadzką, w żałobie. Rozumiem ich lepiej, niż sami myślą. Kiedyś to ja siedziałam przy stole babci i nie umiałam powiedzieć ani słowa.',
     ],
   },
@@ -73,10 +75,18 @@ const CHAPTERS = [
 const TRAINING = [
   'Psychologia — studia magisterskie, Lublin',
   'Dwa lata praktyki u Odile, Marsylia (Tarot marsylski)',
-  'Kurs symboliki i historii Tarota, Londyn',
+  'Certyfikat: symbolika i historia Tarota, Londyn',
   'Szkolenie z komunikacji opartej na empatii (rok), Londyn',
-  'Kurs podstaw astrologii, Kraków',
+  'Certyfikat: numerologia, Kraków',
+  'Certyfikat: astrologia — horoskop urodzeniowy, Kraków',
   'Ponad 15 lat prowadzenia warsztatów Tarota',
+];
+
+const CERTIFICATES: CertificateData[] = [
+  { title: 'Certyfikat praktyki', course: 'Tarot marsylski — dwuletnia praktyka czytania kart', issuer: 'Atelier Odile · Marseille', place: 'Marsylia', year: '2006', number: 'AO-06-014' },
+  { title: 'Certyfikat ukończenia', course: 'Symbolika i historia Tarota Ridera–Waite’a–Smith', issuer: 'Kurs symboliki Tarota · Londyn', place: 'Londyn', year: '2008', number: 'LT-08-112' },
+  { title: 'Certyfikat ukończenia', course: 'Numerologia — wibracje liczb i data urodzenia', issuer: 'Kurs numerologii · Kraków', place: 'Kraków', year: '2011', number: 'KN-11-037' },
+  { title: 'Certyfikat ukończenia', course: 'Astrologia — horoskop urodzeniowy i tranzyty', issuer: 'Kurs astrologii · Kraków', place: 'Kraków', year: '2014', number: 'KA-14-205' },
 ];
 
 const card = (id: number) => getCardById(id)!;
@@ -164,6 +174,17 @@ export default function OMniePage() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="max-w-6xl mx-auto px-6 pt-20">
+          <h2 className="font-playfair text-3xl text-slate-900 text-center mb-3">Certyfikaty</h2>
+          <p className="text-center text-slate-600 mb-12">Tarot, numerologia i astrologia — wiedza zdobywana przez ponad dwadzieścia lat.</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {CERTIFICATES.map((c) => (
+              <Certificate key={c.number} cert={c} />
+            ))}
+          </div>
+          <p className="text-center text-[11px] text-slate-400 mt-6">Dokumenty demonstracyjne — postać i instytucje są fikcyjne.</p>
         </section>
 
         <section className="max-w-3xl mx-auto px-6 py-20 text-center">
