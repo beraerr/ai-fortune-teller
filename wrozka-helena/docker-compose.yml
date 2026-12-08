@@ -1,0 +1,23 @@
+# Runs behind the shared Caddy proxy (network "web"); no ports are published.
+# Needs a .env file next to this one (see .env.example).
+services:
+  wrozka:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?set NEXT_PUBLIC_APP_URL in .env}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+    image: wrozka-helena:latest
+    env_file: .env
+    volumes:
+      - wrozka-data:/app/data
+    restart: unless-stopped
+    networks:
+      - web
+
+volumes:
+  wrozka-data:
+
+networks:
+  web:
+    external: true
