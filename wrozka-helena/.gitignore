@@ -47,3 +47,6 @@ PAYMENT_SETUP.md
 DOMAIN_SETUP_QUICK.md
 VERCEL_SETUP.md
 netlify.toml
+
+# order database
+/data

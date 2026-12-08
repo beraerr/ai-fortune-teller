@@ -8,9 +8,7 @@ const Footer = () => {
           {/* Logo and Description */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-black rounded-full flex items-center justify-center">
-                <span className="text-white text-sm font-bold">WH</span>
-              </div>
+              <img src="/images/icons/crystal-ball.png" alt="" className="w-9 h-9" />
               <span className="font-playfair text-xl font-bold text-gray-900">
                 Wróżka Helena
               </span>
@@ -26,8 +24,8 @@ const Footer = () => {
               Menu
             </h3>
             <div className="space-y-2">
-              <Link href="/wrozby" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
-                Wróżby
+              <Link href="/warsztaty" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
+                Warsztaty
               </Link>
               <Link href="/tarot/milosny" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
                 Tarot miłosny
@@ -88,6 +86,10 @@ const Footer = () => {
               konkretnych rezultatów. Wyniki są subiektywne i zależą od interpretacji. Ostateczne decyzje i odpowiedzialność
               zawsze należą do Ciebie. Usługi są dla osób pełnoletnich i nie zastępują profesjonalnej pomocy. Korzystaj z nich
               świadomie, a odnajdziesz w nich cenne wskazówki na swojej ścieżce życia.
+            </p>
+            <p className="text-gray-400 text-xs max-w-6xl mx-auto leading-relaxed mt-2">
+              Wróżka Helena to projekt portfolio. Postać Heleny, jej historia oraz opinie klientów są treściami
+              demonstracyjnymi (fikcyjnymi). Interpretacje kart przygotowuje sztuczna inteligencja.
             </p>
           </div>
         </div>

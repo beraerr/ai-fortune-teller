@@ -182,9 +182,9 @@ label {
 .hero-rise-delay-3 { animation-delay: 0.36s; }
 
 /* Header gets a soft shadow once the page scrolls */
+/* No backdrop-filter here: it would trap the fixed mobile menu inside the header. */
 [data-scrolled] header {
   box-shadow: 0 6px 24px -12px rgb(15 23 42 / 0.25);
-  backdrop-filter: blur(8px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -288,3 +288,21 @@ label {
 @media (prefers-reduced-motion: reduce) {
   .pile-idle, .pile-shuffling .pile-card, .deck-card, .flight-glow, .sparkle, .slot-arrive, .slot-next { animation: none; }
 }
+
+/* Inputs on the dark order form: stay dark whatever the browser, theme or autofill does. */
+.dark-field {
+  background-color: rgb(30 41 59) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  color-scheme: dark;
+  appearance: none;
+}
+.dark-field:-webkit-autofill,
+.dark-field:-webkit-autofill:hover,
+.dark-field:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  box-shadow: 0 0 0 1000px rgb(30 41 59) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+.dark-field:autofill { background-color: rgb(30 41 59) !important; filter: none; }

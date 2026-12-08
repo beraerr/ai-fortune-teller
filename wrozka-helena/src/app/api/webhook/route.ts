@@ -1,82 +1,51 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { getStripe } from '@/lib/stripe-server';
-import { headers } from 'next/headers';
+import { markExpired, markPaid, processOrder } from '@/lib/orders';
 
-
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-// Disable body parsing for webhook route
 export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
+/**
+ * Stripe webhook. Subscribe to:
+ *   checkout.session.completed, checkout.session.async_payment_succeeded,
+ *   checkout.session.async_payment_failed, checkout.session.expired
+ */
 export async function POST(request: Request) {
-  const body = await request.text();
-  const headersList = await headers();
-  const signature = headersList.get('stripe-signature');
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret) return NextResponse.json({ error: 'Webhook not configured' }, { status: 500 });
 
-  if (!signature) {
-    return NextResponse.json(
-      { error: 'No signature' },
-      { status: 400 }
-    );
-  }
+  const signature = request.headers.get('stripe-signature');
+  if (!signature) return NextResponse.json({ error: 'Missing signature' }, { status: 400 });
 
   let event: Stripe.Event;
-
   try {
-    if (!webhookSecret) {
-      return NextResponse.json({ error: 'Webhook not configured' }, { status: 500 });
-    }
-    event = getStripe().webhooks.constructEvent(body, signature, webhookSecret);
+    event = getStripe().webhooks.constructEvent(await request.text(), signature, secret);
   } catch (err) {
-    console.error('Webhook signature verification failed:', err);
-    return NextResponse.json(
-      { error: 'Invalid signature' },
-      { status: 400 }
-    );
+    console.error('[webhook] signature verification failed', err);
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
   }
 
-  // Handle the event
+  const session = event.data.object as Stripe.Checkout.Session;
+  const orderId = session.metadata?.order_id || session.client_reference_id;
+  if (!orderId) {
+    // Not one of our checkout sessions — acknowledge so Stripe stops retrying.
+    return NextResponse.json({ received: true, ignored: true });
+  }
+
   switch (event.type) {
     case 'checkout.session.completed':
-      const session = event.data.object as Stripe.Checkout.Session;
-      
-      // Payment was successful
-      console.log('Payment successful for session:', session.id);
-      console.log('Customer email:', session.customer_email);
-      console.log('Package type:', session.metadata?.package_type);
-      
-      // Here you would typically:
-      // 1. Save order to database
-      // 2. Send confirmation email to customer
-      // 3. Trigger AI reading generation
-      // 4. Notify admin about new order
-      
-      // Example: Save to database (implement your database logic)
-      // await saveOrder({
-      //   sessionId: session.id,
-      //   customerEmail: session.customer_email,
-      //   packageType: session.metadata?.package_type,
-      //   amount: session.amount_total,
-      //   status: 'paid'
-      // });
-      
+    case 'checkout.session.async_payment_succeeded':
+      if (session.payment_status === 'paid') {
+        markPaid(orderId);
+        // Long-running Node server (VPS): generate after responding; the reading
+        // page's polling also calls processOrder, so nothing is lost on restart.
+        void processOrder(orderId).catch((e) => console.error(`[webhook] processOrder ${orderId}`, e));
+      }
       break;
-
-    case 'payment_intent.succeeded':
-      const paymentIntent = event.data.object as Stripe.PaymentIntent;
-      console.log('PaymentIntent succeeded:', paymentIntent.id);
+    case 'checkout.session.async_payment_failed':
+    case 'checkout.session.expired':
+      markExpired(orderId);
       break;
-
-    case 'payment_intent.payment_failed':
-      const failedPayment = event.data.object as Stripe.PaymentIntent;
-      console.log('Payment failed:', failedPayment.id);
-      // Handle failed payment (send email, log, etc.)
-      break;
-
-    default:
-      console.log(`Unhandled event type: ${event.type}`);
   }
 
   return NextResponse.json({ received: true });
