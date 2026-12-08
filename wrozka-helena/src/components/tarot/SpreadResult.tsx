@@ -5,8 +5,6 @@ import { cardImageSrc, type DrawnCard } from "@/lib/tarotDeck";
 import { SPREADS, type SpreadId } from "@/lib/spreads";
 import { handlePayment } from "@/lib/stripe";
 
-const IS_DEV = process.env.NODE_ENV !== "production";
-
 interface Props {
   spreadId: SpreadId;
   drawn: DrawnCard[];
@@ -24,7 +22,6 @@ export default function SpreadResult({ spreadId, drawn, resultRef }: Props) {
   });
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
-  const [devReading, setDevReading] = useState("");
 
   const validate = () => {
     if (!form.name.trim()) return "Podaj swoje imię.";
@@ -52,27 +49,6 @@ export default function SpreadResult({ spreadId, drawn, resultRef }: Props) {
     setSubmitting(true);
     await handlePayment(spread.packageType, readingRequest());
     setSubmitting(false);
-  };
-
-  /** Local testing only: generate the reading without paying. */
-  const devGenerate = async () => {
-    const err = validate();
-    setFormError(err);
-    if (err) return;
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/ai-reading", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(readingRequest()),
-      });
-      const data = await res.json();
-      setDevReading(data.answer ?? data.error ?? "Brak odpowiedzi.");
-    } catch {
-      setDevReading("Błąd połączenia z /api/ai-reading.");
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   return (
@@ -169,32 +145,9 @@ export default function SpreadResult({ spreadId, drawn, resultRef }: Props) {
               ? "Przekierowuję…"
               : `Zamów interpretację — ${spread.pricePLN} zł`}
           </button>
-          <p className="text-[11px] text-slate-400 leading-snug">
-            Wróżba ma charakter rozrywkowy i nie zastępuje porady specjalisty.
-          </p>
-          {IS_DEV && (
-            <button
-              type="button"
-              onClick={devGenerate}
-              disabled={submitting}
-              className="w-full rounded border border-dashed border-amber-300/60 text-amber-200 text-xs py-2 hover:bg-white/5"
-            >
-              [DEV] Wygeneruj bez płatności
-            </button>
-          )}
         </form>
       </div>
 
-      {devReading && (
-        <div className="lg:col-span-5 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/50 p-6">
-          <p className="text-xs uppercase tracking-wider text-amber-700 mb-3">
-            Podgląd testowy (tylko lokalnie)
-          </p>
-          <div className="whitespace-pre-wrap leading-relaxed text-slate-800">
-            {devReading}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

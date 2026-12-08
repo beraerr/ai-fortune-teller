@@ -155,9 +155,6 @@ export default function ReadingView({ orderId }: { orderId: string }) {
           <div className="mt-12 pt-8 border-t border-slate-200 text-center space-y-4">
             <p className="text-sm text-slate-500">Kopię wróżby wysłaliśmy na Twój adres e-mail. Ten link pozostaje aktywny.</p>
             <Link href="/wrozby" className="btn-primary inline-block">Wylosuj kolejny rozkład</Link>
-            <p className="text-[11px] text-slate-400">
-              Wróżba ma charakter rozrywkowy i nie zastępuje porady specjalisty.
-            </p>
           </div>
         </article>
       )}

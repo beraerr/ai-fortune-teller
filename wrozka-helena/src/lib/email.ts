@@ -33,9 +33,6 @@ export async function sendReadingEmail(args: {
     <p style="text-align:center;margin:32px 0 8px">
       <a href="${escapeHtml(url)}" style="background:#0f172a;color:#fff;text-decoration:none;padding:12px 28px;border-radius:999px;font-family:Arial,sans-serif;font-size:14px">Zobacz swoje karty</a>
     </p>
-    <p style="font-family:Arial,sans-serif;font-size:11px;color:#94a3b8;text-align:center;margin-top:28px">
-      Wróżba ma charakter rozrywkowy i nie zastępuje porady specjalisty.
-    </p>
   </div>
 </div></body></html>`;
 

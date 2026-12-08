@@ -122,9 +122,6 @@ const HeroSection = () => {
               >
                 {submitting ? 'Przekierowuję do płatności…' : `Zamów wróżbę — ${pkg.pricePLN} zł`}
               </button>
-              <p className="text-xs text-gray-500 max-w-2xl">
-                Wróżby mają charakter rozrywkowy i są przeznaczone dla osób pełnoletnich.
-              </p>
             </form>
 
             <div className="flex justify-center mt-10">

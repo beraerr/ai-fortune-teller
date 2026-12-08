@@ -80,16 +80,12 @@ const Footer = () => {
           </p>
 
           {/* Disclaimer - Small font as required */}
-          <div className="mt-6 text-center">
-            <p className="text-gray-400 text-xs max-w-6xl mx-auto leading-relaxed">
+          <div className="mt-4 text-center">
+            <p className="text-gray-400 text-[10px] max-w-4xl mx-auto leading-snug">
               Drogi Przyjacielu, pamiętaj, że wróżby na stronie Wróżka Helena mają charakter rozrywkowy i nie gwarantują
               konkretnych rezultatów. Wyniki są subiektywne i zależą od interpretacji. Ostateczne decyzje i odpowiedzialność
               zawsze należą do Ciebie. Usługi są dla osób pełnoletnich i nie zastępują profesjonalnej pomocy. Korzystaj z nich
               świadomie, a odnajdziesz w nich cenne wskazówki na swojej ścieżce życia.
-            </p>
-            <p className="text-gray-400 text-xs max-w-6xl mx-auto leading-relaxed mt-2">
-              Wróżka Helena to projekt portfolio. Postać Heleny, jej historia oraz opinie klientów są treściami
-              demonstracyjnymi (fikcyjnymi). Interpretacje kart przygotowuje sztuczna inteligencja.
             </p>
           </div>
         </div>
