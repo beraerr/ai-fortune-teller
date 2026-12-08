@@ -45,6 +45,8 @@ export async function sendReadingEmail(args: {
     body: JSON.stringify({
       from: process.env.EMAIL_FROM,
       to: [to],
+      // Customer replies go to a real inbox; EMAIL_FROM can be a send-only address.
+      ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}),
       subject: `${name}, Twoja wróżba jest gotowa ✦`,
       html,
       text: `${reading}\n\nTwoje karty: ${url}`,
