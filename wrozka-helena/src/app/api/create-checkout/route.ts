@@ -33,7 +33,8 @@ export async function POST(request: Request) {
   try {
     const session = await getStripe().checkout.sessions.create({
       mode: 'payment',
-      payment_method_types: ['card', 'blik', 'p24'],
+      // No payment_method_types: Stripe shows every method enabled in Dashboard → Settings → Payment methods
+      // that supports PLN (card, BLIK, Przelewy24, Apple/Google Pay…). Hard-coding them breaks checkout when one is off.
       locale: 'pl',
       customer_email: parsed.email,
       client_reference_id: order.id,
