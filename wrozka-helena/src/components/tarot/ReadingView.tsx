@@ -156,7 +156,7 @@ export default function ReadingView({ orderId }: { orderId: string }) {
             <p className="text-sm text-slate-500">Kopię wróżby wysłaliśmy na Twój adres e-mail. Ten link pozostaje aktywny.</p>
             <Link href="/wrozby" className="btn-primary inline-block">Wylosuj kolejny rozkład</Link>
             <p className="text-[11px] text-slate-400">
-              Wróżbę przygotowała sztuczna inteligencja na podstawie wylosowanych kart. Ma charakter rozrywkowy.
+              Wróżba ma charakter rozrywkowy i nie zastępuje porady specjalisty.
             </p>
           </div>
         </article>

@@ -24,8 +24,8 @@ const Footer = () => {
               Menu
             </h3>
             <div className="space-y-2">
-              <Link href="/wrozby" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
-                Wróżby
+              <Link href="/warsztaty" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
+                Warsztaty
               </Link>
               <Link href="/tarot/milosny" className="block text-gray-600 hover:text-gray-900 transition-colors text-sm">
                 Tarot miłosny

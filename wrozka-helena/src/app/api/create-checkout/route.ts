@@ -47,7 +47,7 @@ export async function POST(request: Request) {
             unit_amount: pkg.amount,
             product_data: {
               name: `Wróżka Helena — ${pkg.name}`,
-              description: 'Interpretacja Tarota przygotowana przez AI, dostępna od razu po płatności',
+              description: 'Twoja wróżba Tarota — dostępna od razu po płatności',
               images: [`${appUrl}/images/icons/tarot_tarot.jpg`],
             },
           },

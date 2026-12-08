@@ -170,9 +170,7 @@ export default function SpreadResult({ spreadId, drawn, resultRef }: Props) {
               : `Zamów interpretację — ${spread.pricePLN} zł`}
           </button>
           <p className="text-[11px] text-slate-400 leading-snug">
-            Interpretację przygotowuje sztuczna inteligencja na podstawie
-            wylosowanych kart. Ma charakter rozrywkowy i nie zastępuje porady
-            specjalisty.
+            Wróżba ma charakter rozrywkowy i nie zastępuje porady specjalisty.
           </p>
           {IS_DEV && (
             <button

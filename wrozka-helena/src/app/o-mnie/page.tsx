@@ -168,8 +168,8 @@ export default function OMniePage() {
                   nie zastępuje pomocy specjalisty.
                 </p>
                 <p>
-                  Interpretacje na tej stronie przygotowuje wirtualna Helena — asystentka AI, która czyta karty w moim
-                  duchu: uważnie, ciepło i konkretnie. Karty zawsze losujesz sam.
+                  Na tej stronie możesz zamówić wróżbę o każdej porze. Karty zawsze losujesz sam, a moją interpretację
+                  dostajesz od razu — na ekranie i na e-mail.
                 </p>
               </div>
             </div>
