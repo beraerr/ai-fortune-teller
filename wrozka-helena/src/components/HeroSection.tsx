@@ -123,8 +123,7 @@ const HeroSection = () => {
                 {submitting ? 'Przekierowuję do płatności…' : `Zamów wróżbę — ${pkg.pricePLN} zł`}
               </button>
               <p className="text-xs text-gray-500 max-w-2xl">
-                Odpowiedzi przygotowuje sztuczna inteligencja na podstawie kart Tarota. Wróżby mają charakter
-                rozrywkowy i są przeznaczone dla osób pełnoletnich.
+                Wróżby mają charakter rozrywkowy i są przeznaczone dla osób pełnoletnich.
               </p>
             </form>
 
@@ -142,19 +141,27 @@ const HeroSection = () => {
               />
             </div>
             <div className="space-y-5 text-base leading-relaxed hero-rise hero-rise-delay-2 text-gray-700">
-              <p>
-                Z tej strony <strong className="font-playfair italic text-gray-800">Wróżka Helena</strong> — Twoja
-                wirtualna przewodniczka po świecie Tarota.
+              <p className="font-playfair text-xl text-gray-800">
+                Nazywam się <strong className="italic font-normal">Helena</strong>. Od ponad dwudziestu lat siadam
+                z ludźmi przy kartach.
               </p>
               <p>
-                Helena to asystentka oparta na sztucznej inteligencji, która interpretuje karty zgodnie z klasyczną
-                tradycją Tarota, łącząc je z Twoim pytaniem, a jeśli zechcesz — także z Twoim znakiem zodiaku i liczbą
-                numerologiczną.
+                Najpierw w małym pokoju nad księgarnią w Lublinie, potem w gabinecie na warszawskim Mokotowie, na
+                warsztatach, a od kilku lat także tutaj. Przychodzą do mnie w chwilach, w których trudno zebrać myśli:
+                po rozstaniu, przed przeprowadzką, kiedy praca przestaje cieszyć — albo wtedy, gdy coś w środku podpowiada,
+                że czas na zmianę.
               </p>
               <p>
-                Jeśli stoisz przed trudnym wyborem albo po prostu chcesz spojrzeć na swoją sytuację z innej
-                perspektywy, zadaj pytanie lub wylosuj karty.
+                Nie mówię nikomu, co ma zrobić. Pomagam zobaczyć to, co już czujesz — wyraźniej i spokojniej. Wiele osób
+                pisze do mnie po latach: że wróżba była początkiem rozmowy, na którą długo nie mieli odwagi, że pomogła
+                odejść albo zostać, że pierwszy raz od dawna poczuli się wysłuchani. Dla takich wiadomości robię to, co
+                robię.
               </p>
+              <p>
+                Zadaj pytanie albo wylosuj karty. Jestem tu dla Ciebie — także o trzeciej w nocy, kiedy myśli nie dają
+                zasnąć.
+              </p>
+              <p className="font-playfair italic text-gray-500">— Helena</p>
               <div className="flex items-center text-green-600 pt-4">
                 <span className="w-3 h-3 bg-green-600 rounded-full mr-3 animate-pulse" />
                 <span className="text-sm font-medium uppercase tracking-wide">Dostępna 24/7</span>

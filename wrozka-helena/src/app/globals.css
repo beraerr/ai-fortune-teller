@@ -182,9 +182,9 @@ label {
 .hero-rise-delay-3 { animation-delay: 0.36s; }
 
 /* Header gets a soft shadow once the page scrolls */
+/* No backdrop-filter here: it would trap the fixed mobile menu inside the header. */
 [data-scrolled] header {
   box-shadow: 0 6px 24px -12px rgb(15 23 42 / 0.25);
-  backdrop-filter: blur(8px);
 }
 
 @media (prefers-reduced-motion: reduce) {
