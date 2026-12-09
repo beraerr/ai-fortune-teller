@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ClientBody from "./ClientBody";
-import { LanguageProvider } from "@/contexts/LanguageContext";
 import ScrollReveal from "@/components/ScrollReveal";
 
 export const metadata: Metadata = {
@@ -18,10 +17,8 @@ export default function RootLayout({
   return (
     <html lang="pl">
       <body suppressHydrationWarning className="antialiased font-lato">
-        <LanguageProvider>
-          <ClientBody>{children}</ClientBody>
-          <ScrollReveal />
-        </LanguageProvider>
+        <ClientBody>{children}</ClientBody>
+        <ScrollReveal />
       </body>
     </html>
   );
