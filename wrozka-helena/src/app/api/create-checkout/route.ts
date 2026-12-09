@@ -56,6 +56,10 @@ export async function POST(request: Request) {
       ],
       success_url: `${appUrl}/wrozba/${order.id}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: backTo,
+      // Stripe turns Managed Payments (merchant of record, +3.5% fee, needs a product tax code)
+      // on by default for new accounts. We sell as ourselves, so switch it off per session.
+      // Not in this SDK version's types yet, hence the cast.
+      ...({ managed_payments: { enabled: false } } as Record<string, unknown>),
     });
     attachSession(order.id, session.id);
     return NextResponse.json({ url: session.url, orderId: order.id });
