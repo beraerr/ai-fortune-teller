@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { cardImageSrc, getCardById } from '@/lib/tarotDeck';
-import Certificate, { type CertificateData } from '@/components/Certificate';
 
 export const metadata: Metadata = { title: 'O mnie — historia Heleny | Wróżka Helena' };
 
@@ -82,11 +81,10 @@ const TRAINING = [
   'Ponad 15 lat prowadzenia warsztatów Tarota',
 ];
 
-const CERTIFICATES: CertificateData[] = [
-  { title: 'Certyfikat praktyki', course: 'Tarot marsylski — dwuletnia praktyka czytania kart', issuer: 'Atelier Odile · Marseille', place: 'Marsylia', year: '2006', number: 'AO-06-014' },
-  { title: 'Certyfikat ukończenia', course: 'Symbolika i historia Tarota Ridera–Waite’a–Smith', issuer: 'Kurs symboliki Tarota · Londyn', place: 'Londyn', year: '2008', number: 'LT-08-112' },
-  { title: 'Certyfikat ukończenia', course: 'Numerologia — wibracje liczb i data urodzenia', issuer: 'Kurs numerologii · Kraków', place: 'Kraków', year: '2011', number: 'KN-11-037' },
-  { title: 'Certyfikat ukończenia', course: 'Astrologia — horoskop urodzeniowy i tranzyty', issuer: 'Kurs astrologii · Kraków', place: 'Kraków', year: '2014', number: 'KA-14-205' },
+// Certificate scans shown in the "Certyfikaty" section (files in public/images/certyfikaty).
+const CERTIFICATES = [
+  { src: '/images/certyfikaty/sertifika1.jpeg', alt: 'Certyfikat Heleny Nowak' },
+  { src: '/images/certyfikaty/sertifika2.jpeg', alt: 'Certyfikat Heleny Nowak' },
 ];
 
 const card = (id: number) => getCardById(id)!;
@@ -177,11 +175,17 @@ export default function OMniePage() {
         </section>
 
         <section className="max-w-6xl mx-auto px-6 pt-20">
-          <h2 className="font-playfair text-3xl text-slate-900 text-center mb-3">Certyfikaty</h2>
-          <p className="text-center text-slate-600 mb-12">Tarot, numerologia i astrologia — wiedza zdobywana przez ponad dwadzieścia lat.</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <h2 className="font-playfair text-3xl text-slate-900 text-center mb-12">Certyfikaty</h2>
+          <div className={`grid gap-8 ${CERTIFICATES.length > 1 ? 'md:grid-cols-2' : 'max-w-3xl mx-auto'}`}>
             {CERTIFICATES.map((c) => (
-              <Certificate key={c.number} cert={c} />
+              <a key={c.src} href={c.src} target="_blank" rel="noopener" className="block group">
+                <img
+                  src={c.src}
+                  alt={c.alt}
+                  loading="lazy"
+                  className="w-full h-auto rounded-lg shadow-xl ring-1 ring-slate-200 transition-transform duration-300 group-hover:-translate-y-1"
+                />
+              </a>
             ))}
           </div>
           <p className="text-center text-[11px] text-slate-400 mt-6">Dokumenty demonstracyjne — postać i instytucje są fikcyjne.</p>
